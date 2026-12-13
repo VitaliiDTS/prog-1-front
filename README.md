@@ -28,6 +28,13 @@ npm run dev
 
 Open <http://localhost:3000>. The status line at the bottom of the page says "API is up" when the frontend can reach the backend.
 
+## Pages
+
+| Route | What it shows |
+| --- | --- |
+| `/` | Restaurant catalog with search, cuisine and price filters |
+| `/restaurants/[id]` | Restaurant details and its menu, including combo meals and their contents |
+
 ## Scripts
 
 | Command | What it does |
@@ -46,7 +53,9 @@ CI runs lint, typecheck and build (`.github/workflows/ci.yml`).
 src/
 ├─ app/          routes (App Router)
 ├─ components/   shared UI components
-└─ lib/          API client and configuration
+└─ lib/          API client, response types and formatting
 ```
 
-Planned areas: customer (`/`, `/restaurants/[id]`, `/cart`, `/orders`, `/account`), restaurant (`/restaurant`), courier (`/courier`) and admin (`/admin`).
+Pages are server components that call the API on every request, so the build does not need a running backend.
+
+Planned areas: cart, orders and account for customers (`/cart`, `/orders`, `/account`), restaurant (`/restaurant`), courier (`/courier`) and admin (`/admin`).
