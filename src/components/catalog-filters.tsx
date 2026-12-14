@@ -1,17 +1,16 @@
 import Form from "next/form";
 import Link from "next/link";
-import type { CatalogFilters as Filters } from "@/lib/catalog";
-import { formatPriceLevel } from "@/lib/format";
+import type { RestaurantFilters } from "@/lib/catalog";
+import { formatPriceLevel, PRICE_LEVELS } from "@/lib/format";
+import { MAX_SEARCH_LENGTH } from "@/lib/search-params";
 import type { Cuisine } from "@/lib/types";
 
-const PRICE_LEVELS = [1, 2, 3];
-
-const fieldClass =
+const FIELD_CLASS =
   "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
 
 interface CatalogFiltersProps {
   cuisines: Cuisine[];
-  selected: Filters;
+  selected: RestaurantFilters;
 }
 
 export function CatalogFilters({ cuisines, selected }: CatalogFiltersProps) {
@@ -21,9 +20,11 @@ export function CatalogFilters({ cuisines, selected }: CatalogFiltersProps) {
         Search
         <input
           name="q"
+          type="search"
           defaultValue={selected.q}
+          maxLength={MAX_SEARCH_LENGTH}
           placeholder="Restaurant name"
-          className={fieldClass}
+          className={FIELD_CLASS}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
@@ -31,7 +32,7 @@ export function CatalogFilters({ cuisines, selected }: CatalogFiltersProps) {
         <select
           name="cuisine"
           defaultValue={selected.cuisine ?? ""}
-          className={fieldClass}
+          className={FIELD_CLASS}
         >
           <option value="">Any</option>
           {cuisines.map((cuisine) => (
@@ -46,7 +47,7 @@ export function CatalogFilters({ cuisines, selected }: CatalogFiltersProps) {
         <select
           name="priceLevel"
           defaultValue={selected.priceLevel ?? ""}
-          className={fieldClass}
+          className={FIELD_CLASS}
         >
           <option value="">Any</option>
           {PRICE_LEVELS.map((level) => (

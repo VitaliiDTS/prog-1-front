@@ -1,7 +1,7 @@
 import { fetchApi } from "./api";
 import type { Cuisine, RestaurantDetail, RestaurantSummary } from "./types";
 
-export interface CatalogFilters {
+export interface RestaurantFilters {
   cuisine?: string;
   priceLevel?: string;
   q?: string;
@@ -12,7 +12,7 @@ export function getCuisines(): Promise<Cuisine[]> {
 }
 
 export function getRestaurants(
-  filters: CatalogFilters,
+  filters: RestaurantFilters,
 ): Promise<RestaurantSummary[]> {
   return fetchApi<RestaurantSummary[]>("/restaurants", { ...filters });
 }

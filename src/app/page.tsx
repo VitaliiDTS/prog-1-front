@@ -1,16 +1,13 @@
-import { ApiStatus } from "@/components/api-status";
 import { CatalogFilters } from "@/components/catalog-filters";
 import { RestaurantCard } from "@/components/restaurant-card";
 import {
-  type CatalogFilters as Filters,
   getCuisines,
   getRestaurants,
+  type RestaurantFilters,
 } from "@/lib/catalog";
-import { firstValue } from "@/lib/search-params";
+import { firstValue, priceLevel, searchText } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
-async function loadCatalog(filters: Filters) {
+async function loadCatalog(filters: RestaurantFilters) {
   try {
     const [cuisines, restaurants] = await Promise.all([
       getCuisines(),
@@ -24,10 +21,10 @@ async function loadCatalog(filters: Filters) {
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
-  const filters: Filters = {
+  const filters: RestaurantFilters = {
     cuisine: firstValue(params.cuisine),
-    priceLevel: firstValue(params.priceLevel),
-    q: firstValue(params.q),
+    priceLevel: priceLevel(params.priceLevel),
+    q: searchText(params.q),
   };
   const catalog = await loadCatalog(filters);
 
@@ -42,7 +39,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       {catalog ? (
         <>
-          <CatalogFilters cuisines={catalog.cuisines} selected={filters} />
+          <CatalogFilters
+            key={JSON.stringify(filters)}
+            cuisines={catalog.cuisines}
+            selected={filters}
+          />
           {catalog.restaurants.length > 0 ? (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {catalog.restaurants.map((restaurant) => (
@@ -58,14 +59,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           )}
         </>
       ) : (
-        <p role="alert" className="text-red-600">
-          The catalog is unavailable right now.
+        <p role="alert" className="text-red-700 dark:text-red-400">
+          The catalog is unavailable right now. Please try again later.
         </p>
       )}
-
-      <footer className="mt-auto">
-        <ApiStatus />
-      </footer>
     </main>
   );
 }
