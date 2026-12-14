@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { formatPrice, formatPriceLevel } from "@/lib/format";
+import { PriceLevel } from "@/components/price-level";
+import { formatPrice } from "@/lib/format";
 import type { RestaurantSummary } from "@/lib/types";
 
-export function RestaurantCard({
-  restaurant,
-}: {
+interface RestaurantCardProps {
   restaurant: RestaurantSummary;
-}) {
+}
+
+export function RestaurantCard({ restaurant }: RestaurantCardProps) {
   return (
     <Link
       href={`/restaurants/${restaurant.id}`}
@@ -14,19 +15,23 @@ export function RestaurantCard({
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">{restaurant.name}</h2>
-        <span className="text-sm text-zinc-500">
-          {formatPriceLevel(restaurant.priceLevel)}
+        <span className="text-sm text-zinc-600 dark:text-zinc-400">
+          <PriceLevel level={restaurant.priceLevel} />
         </span>
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {restaurant.description}
-      </p>
-      <p className="mt-auto text-sm text-zinc-500">
+      {restaurant.description && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          {restaurant.description}
+        </p>
+      )}
+      <p className="mt-auto text-sm text-zinc-600 dark:text-zinc-400">
         {restaurant.cuisines.join(" · ")} · {restaurant.avgPrepMinutes} min ·
         min. order {formatPrice(restaurant.minOrder)}
       </p>
       {!restaurant.isOpen && (
-        <p className="text-sm font-medium text-red-600">Closed now</p>
+        <p className="text-sm font-medium text-red-700 dark:text-red-400">
+          Closed now
+        </p>
       )}
     </Link>
   );

@@ -8,7 +8,7 @@ type Status = "checking" | "ok" | "down";
 const LABELS: Record<Status, string> = {
   checking: "Checking the API connection…",
   ok: "API is up",
-  down: "API is unreachable. Start the backend from the prog-1 repository.",
+  down: "API is unreachable",
 };
 
 const DOT_COLORS: Record<Status, string> = {
@@ -33,8 +33,12 @@ export function ApiStatus() {
   }, []);
 
   return (
-    <p className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+    <p
+      role="status"
+      className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+    >
       <span
+        aria-hidden="true"
         className={`inline-block h-2.5 w-2.5 rounded-full ${DOT_COLORS[status]}`}
       />
       {LABELS[status]}

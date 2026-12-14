@@ -1,23 +1,28 @@
 import { formatPrice } from "@/lib/format";
 import type { ComboPart, MenuComponent } from "@/lib/types";
 
-export function MenuComponentCard({ component }: { component: MenuComponent }) {
+interface MenuComponentCardProps {
+  component: MenuComponent;
+}
+
+export function MenuComponentCard({ component }: MenuComponentCardProps) {
   const discounted =
     component.type === "COMBO" && component.price !== component.fullPrice;
 
   return (
     <article
       className={`flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800 ${
-        component.available ? "" : "opacity-50"
+        component.available ? "" : "opacity-60"
       }`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-medium">{component.name}</h3>
         <p className="shrink-0 text-sm font-semibold">
           {discounted && (
-            <span className="mr-2 font-normal text-zinc-400 line-through">
+            <del className="mr-2 font-normal text-zinc-600 dark:text-zinc-400">
+              <span className="sr-only">Full price </span>
               {formatPrice(component.fullPrice)}
-            </span>
+            </del>
           )}
           {formatPrice(component.price)}
         </p>
@@ -29,13 +34,19 @@ export function MenuComponentCard({ component }: { component: MenuComponent }) {
       )}
       {component.type === "COMBO" && <ComboContents parts={component.parts} />}
       {!component.available && (
-        <p className="text-sm text-zinc-500">Not available right now</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Not available right now
+        </p>
       )}
     </article>
   );
 }
 
-function ComboContents({ parts }: { parts: ComboPart[] }) {
+interface ComboContentsProps {
+  parts: ComboPart[];
+}
+
+function ComboContents({ parts }: ComboContentsProps) {
   return (
     <ul className="ml-4 list-disc text-sm text-zinc-600 dark:text-zinc-400">
       {parts.map((part) => (

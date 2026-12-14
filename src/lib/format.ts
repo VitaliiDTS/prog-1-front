@@ -1,3 +1,5 @@
+export const PRICE_LEVELS = [1, 2, 3];
+
 const hryvnia = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "UAH",
