@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MenuComponentCard } from "@/components/menu-component-card";
+import { PriceLevel } from "@/components/price-level";
 import { ApiError } from "@/lib/api";
 import { getRestaurant } from "@/lib/catalog";
-import { formatPrice, formatPriceLevel } from "@/lib/format";
-
-export const dynamic = "force-dynamic";
+import { formatPrice } from "@/lib/format";
+import { isUuid } from "@/lib/ids";
 
 export default async function RestaurantPage({
   params,
 }: PageProps<"/restaurants/[id]">) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    notFound();
+  }
   const restaurant = await getRestaurant(id).catch((error: unknown) => {
-    if (error instanceof ApiError && [400, 404].includes(error.status)) {
+    if (error instanceof ApiError && error.status === 404) {
       notFound();
     }
     throw error;
@@ -28,14 +31,16 @@ export default async function RestaurantPage({
         <h1 className="text-3xl font-semibold tracking-tight">
           {restaurant.name}
         </h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
-          {restaurant.description}
-        </p>
-        <p className="text-sm text-zinc-500">
+        {restaurant.description && (
+          <p className="text-zinc-600 dark:text-zinc-400">
+            {restaurant.description}
+          </p>
+        )}
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {restaurant.cuisines.join(" · ")} ·{" "}
-          {formatPriceLevel(restaurant.priceLevel)} · {restaurant.address}
+          <PriceLevel level={restaurant.priceLevel} /> · {restaurant.address}
         </p>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Ready in about {restaurant.avgPrepMinutes} min · min. order{" "}
           {formatPrice(restaurant.minOrder)}
           {!restaurant.isOpen && " · closed now"}
