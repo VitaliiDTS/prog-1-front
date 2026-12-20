@@ -39,7 +39,12 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
 | `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
+| `/account` | Profile (name and phone), favourite restaurants and every order you have placed, with "Repeat order" |
 | `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The map and the timeline follow the order live |
+
+## Your account
+
+The heart on a restaurant card or on the restaurant page saves a favourite; the account page lists them and the orders you have placed. "Repeat order" reads the order, takes today's prices from the menu, leaves out what is no longer available, fills the cart and opens it.
 
 ## The delivery address
 

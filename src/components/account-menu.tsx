@@ -31,10 +31,13 @@ export function AccountMenu({ user }: AccountMenuProps) {
 
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex flex-col leading-tight">
-        <span className="text-xs text-muted">Signed in as</span>
+      <Link
+        href="/account"
+        className="flex flex-col leading-tight hover:text-accent-strong"
+      >
+        <span className="text-xs text-muted">Your account</span>
         <strong className="text-sm font-semibold">{user.name}</strong>
-      </span>
+      </Link>
       <form action={signOut}>
         <button
           type="submit"
