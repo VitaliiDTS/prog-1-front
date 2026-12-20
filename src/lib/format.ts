@@ -36,3 +36,12 @@ export function formatDistance(km: number): string {
 export function formatWeight(grams: number): string {
   return `${grams} g`;
 }
+
+const clockTime = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function formatTime(iso: string): string {
+  return clockTime.format(new Date(iso));
+}
