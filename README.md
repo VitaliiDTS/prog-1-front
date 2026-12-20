@@ -38,9 +38,15 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
 | `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
-| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows |
+| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The timeline follows the order live |
 
 Delivery estimates are calculated for one fixed address, Lviv Polytechnic (Bandery St 12). Choosing your own address comes with the map stage.
+
+## Live updates
+
+The order page and the bell in the header listen to the API over server-sent events. `EventSource` cannot send an `Authorization` header, so two route handlers under `/api` read the session cookie on the server and pass the stream through: `/api/orders/[id]/stream` and `/api/notifications/stream`. The token never reaches the browser.
+
+When the status of an order changes, the page asks the server for fresh data instead of patching it in the browser, so what you see is always what the API says. The bell keeps the unread count and shows the latest notifications.
 
 ## Sessions and the cart
 
