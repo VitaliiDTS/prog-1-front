@@ -33,9 +33,20 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | Route | What it shows |
 | --- | --- |
 | `/` | Places that deliver now and those opening later, cuisine tiles, collections, sorting (fastest or A–Z), filters for delivery under 30 minutes and price, search by name |
-| `/restaurants/[id]` | Opening hours, delivery time, fee and distance, minimum order, menu sections with dish weights and combo meals with their discount |
+| `/restaurants/[id]` | Opening hours, delivery time, fee and distance, minimum order, menu sections with dish weights and combo meals with their discount. A dish opens a dialog with its description, a quantity and a note for the kitchen |
+| `/sign-in`, `/sign-up` | Sign in and sign up. Both keep a safe `next` path and send you back to where you were |
+| `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
+| `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
+| `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
+| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows |
 
 Delivery estimates are calculated for one fixed address, Lviv Polytechnic (Bandery St 12). Choosing your own address comes with the map stage.
+
+## Sessions and the cart
+
+Signing in stores the access token in an httpOnly cookie called `leleka_session`, so the browser never reads it. Every call to the API goes through the server: pages read it directly and the forms use server actions, which also means no CORS in the browser.
+
+The cart lives in the browser's `localStorage` under `leleka_cart` and holds dishes from one restaurant at a time; adding a dish from another restaurant asks whether to start a new cart. Prices shown there are only a preview — the server prices the order again from the database when you place it.
 
 ## Scripts
 
@@ -58,7 +69,7 @@ public/
 src/
 ├─ app/          routes (App Router), loading, error and not-found states
 ├─ components/   shared UI components
-└─ lib/          API client, response types, formatting and artwork rules
+└─ lib/          API client, session, server actions, cart store, types and artwork rules
 ```
 
 Pages are server components that call the API on every request, so the build does not need a running backend.
@@ -69,4 +80,4 @@ The brand is called Leleka (Ukrainian for stork). The palette is warm linen with
 
 Restaurants, dishes, prices and weights are real, but the pictures are not photos of them: every image is an illustration drawn for this project. A restaurant gets the picture of its first cuisine, and a dish gets one by keywords in its name (`src/lib/artwork.ts`).
 
-Planned areas: sign-in, cart and checkout, order tracking on a map, account with order history, favourites and loyalty, and an admin panel.
+Planned areas: order tracking on a map, account with order history, favourites and loyalty, reviews, and an admin panel.
