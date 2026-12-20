@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CartBar } from "@/components/cart-bar";
 import { FoodArt } from "@/components/food-art";
 import { MenuComponentCard } from "@/components/menu-component-card";
 import { PriceLevel } from "@/components/price-level";
@@ -138,6 +139,8 @@ export default async function RestaurantPage({
                     key={component.id}
                     component={component}
                     fallbackArt={art}
+                    restaurantId={restaurant.id}
+                    restaurantName={restaurant.name}
                   />
                 ))}
               </div>
@@ -147,6 +150,10 @@ export default async function RestaurantPage({
             Dishes, prices and weights come from the restaurant’s public menus
             and are used for this course project only.
           </p>
+          <CartBar
+            restaurantId={restaurant.id}
+            minOrder={restaurant.minOrder}
+          />
         </>
       )}
     </main>
