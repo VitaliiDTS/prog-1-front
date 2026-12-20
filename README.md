@@ -11,6 +11,7 @@ Course project for "Software Documentation and Design Patterns" at Lviv Polytech
 
 - Next.js 16.5 (App Router, Turbopack), React 19, TypeScript
 - Tailwind CSS 4
+- MapLibre GL with OpenFreeMap tiles for the delivery map
 - ESLint with `eslint-config-next`
 
 ## Getting started
@@ -38,9 +39,17 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
 | `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
-| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The timeline follows the order live |
+| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The map and the timeline follow the order live |
 
-Delivery estimates are calculated for one fixed address, Lviv Polytechnic (Bandery St 12). Choosing your own address comes with the map stage.
+## The delivery address
+
+The pin in the header says where the courier is going. It starts at Lviv Polytechnic (Bandery St 12) and the dialog behind it searches Lviv addresses through the backend, which asks Nominatim. The chosen address is kept in a cookie called `leleka_address`, and every delivery time, fee and distance on the site is measured to it.
+
+## The map
+
+While an order is open, `/orders/[id]` draws the way from the restaurant to the address with MapLibre GL on OpenFreeMap tiles. The route comes from `GET /orders/:id/delivery`, and once the courier sets off, a green marker walks along it from `/api/orders/[id]/courier`.
+
+MapLibre runs its own web worker. Bundled by Turbopack the worker file ends up where the library does not look for it, so `postinstall` copies `maplibre-gl-worker.mjs` into `public/maplibre/` (ignored by git) and the map points the library at it.
 
 ## Live updates
 
@@ -62,6 +71,7 @@ The cart lives in the browser's `localStorage` under `leleka_cart` and holds dis
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generates route types and runs the TypeScript check |
 | `npm run build` | Production build |
+| `npm run postinstall` | Copies the MapLibre worker into `public/maplibre/`; npm runs it after `npm install` |
 | `npm start` | Serves the production build |
 
 CI runs lint, typecheck and build (`.github/workflows/ci.yml`).
@@ -86,4 +96,4 @@ The brand is called Leleka (Ukrainian for stork). The palette is warm linen with
 
 Restaurants, dishes, prices and weights are real, but the pictures are not photos of them: every image is an illustration drawn for this project. A restaurant gets the picture of its first cuisine, and a dish gets one by keywords in its name (`src/lib/artwork.ts`).
 
-Planned areas: order tracking on a map, account with order history, favourites and loyalty, reviews, and an admin panel.
+Planned areas: account with order history, favourites and loyalty, reviews, and an admin panel.
