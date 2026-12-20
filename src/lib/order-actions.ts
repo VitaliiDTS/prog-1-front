@@ -45,14 +45,17 @@ function reason(error: unknown): string {
 
 export async function quoteCart(
   cart: Cart,
+  usePoints = 0,
 ): Promise<{ quote: CartQuote | null; message?: string }> {
   try {
     const quote = await fetchApi<CartQuote>("/orders/quote", {
       method: "POST",
+      token: await sessionToken(),
       body: {
         restaurantId: cart.restaurantId,
         items: itemsOf(cart),
         address: await addressOf(""),
+        usePoints,
       },
     });
     return { quote };
@@ -94,6 +97,7 @@ export async function placeOrder(
 
   const detail = String(formData.get("addressDetail") ?? "");
   const comment = String(formData.get("comment") ?? "").trim();
+  const usePoints = Number(formData.get("usePoints") ?? 0);
 
   try {
     const placed = await fetchApi<PlacedOrder>("/orders", {
@@ -107,6 +111,7 @@ export async function placeOrder(
         address:
           deliveryType === "PICKUP" ? undefined : await addressOf(detail),
         comment: comment === "" ? undefined : comment,
+        usePoints: Number.isInteger(usePoints) && usePoints > 0 ? usePoints : 0,
       },
     });
     return {

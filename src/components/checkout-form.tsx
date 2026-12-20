@@ -16,6 +16,8 @@ import { emptyPlaceOrderState } from "@/lib/order-state";
 import type { DeliveryType, PaymentMethod, User } from "@/lib/types";
 import { useCartQuote } from "@/lib/use-cart-quote";
 
+const WHOLE_BALANCE = 100000;
+
 interface CheckoutFormProps {
   user: User;
   address: string;
@@ -24,7 +26,11 @@ interface CheckoutFormProps {
 export function CheckoutForm({ user, address }: CheckoutFormProps) {
   const router = useRouter();
   const { cart, ready, clear } = useCart();
-  const { quote, message, loading } = useCartQuote(cart);
+  const [spendPoints, setSpendPoints] = useState(false);
+  const { quote, message, loading } = useCartQuote(
+    cart,
+    spendPoints ? WHOLE_BALANCE : 0,
+  );
   const [state, action, pending] = useActionState(
     placeOrder,
     emptyPlaceOrderState,
@@ -70,6 +76,8 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
 
   const chosen = quote?.options.find((option) => option.type === deliveryType);
   const subtotal = cartSubtotal(cart);
+  const points = quote?.loyalty.points ?? 0;
+  const pointsUsed = chosen?.pointsUsed ?? 0;
   const blocked =
     quote === null ||
     !quote.isOpen ||
@@ -161,7 +169,30 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
           </label>
         </Section>
 
-        <Section title="4. Payment">
+        {points > 0 && (
+          <Section title="4. Points">
+            <label className="flex items-start gap-3 rounded-2xl bg-sand px-4 py-3.5">
+              <input
+                type="checkbox"
+                checked={spendPoints}
+                onChange={(event) => setSpendPoints(event.target.checked)}
+                className="mt-1 size-4.5 accent-[#e4572e]"
+              />
+              <span className="flex flex-col gap-0.5 text-sm">
+                <strong className="font-semibold">
+                  Pay with my {points} points
+                </strong>
+                <span className="text-muted">
+                  {pointsUsed > 0
+                    ? `${pointsUsed} points come off this order.`
+                    : "Points cover up to 30% of an order."}
+                </span>
+              </span>
+            </label>
+          </Section>
+        )}
+
+        <Section title={points > 0 ? "5. Payment" : "4. Payment"}>
           <ChoiceCards
             name="payment"
             legend="How do you want to pay"
@@ -207,9 +238,14 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
               value: chosen?.deliveryFee ?? "0",
             },
             { label: "Service fee", value: chosen?.serviceFee ?? "0" },
+            ...(chosen?.adjustments ?? []).map((adjustment) => ({
+              label: adjustment.label,
+              value: `-${adjustment.amount}`,
+            })),
           ]}
           total={chosen?.total ?? String(subtotal)}
         />
+        <input type="hidden" name="usePoints" value={pointsUsed} />
         <FormAlert message={state.message ?? message} />
         {quote !== null && quote.belowMinimum && (
           <p className="rounded-2xl bg-sand px-4 py-3 text-sm">

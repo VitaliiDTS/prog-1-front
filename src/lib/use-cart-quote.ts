@@ -17,16 +17,19 @@ interface Answer {
   message?: string;
 }
 
-export function useCartQuote(cart: Cart | null): CartQuoteState {
+export function useCartQuote(
+  cart: Cart | null,
+  usePoints = 0,
+): CartQuoteState {
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const key = JSON.stringify(cart);
+  const key = JSON.stringify({ cart, usePoints });
 
   useEffect(() => {
     if (cart === null) {
       return;
     }
     let current = true;
-    void quoteCart(cart).then((result) => {
+    void quoteCart(cart, usePoints).then((result) => {
       if (current) {
         setAnswer({ key, ...result });
       }
@@ -34,7 +37,7 @@ export function useCartQuote(cart: Cart | null): CartQuoteState {
     return () => {
       current = false;
     };
-  }, [cart, key]);
+  }, [cart, key, usePoints]);
 
   if (cart === null) {
     return { quote: null, loading: false };
