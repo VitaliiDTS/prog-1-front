@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ApiError, fetchApi } from "./api";
 import type { Cart } from "./cart";
 import { isCart } from "./cart";
-import { DELIVERY_POINT } from "./delivery-point";
+import { addressLine, currentAddress } from "./address";
 import type { PlaceOrderState } from "./order-state";
 import { sessionToken } from "./session";
 import type {
@@ -28,15 +28,14 @@ function itemsOf(cart: Cart) {
   }));
 }
 
-function addressOf(detail: string) {
+async function addressOf(detail: string) {
+  const place = await currentAddress();
   const extra = detail.trim();
+  const line = addressLine(place);
   return {
-    text:
-      extra === ""
-        ? `${DELIVERY_POINT.name}, ${DELIVERY_POINT.address}`
-        : `${DELIVERY_POINT.name}, ${DELIVERY_POINT.address}, ${extra}`,
-    lat: DELIVERY_POINT.lat,
-    lng: DELIVERY_POINT.lng,
+    text: extra === "" ? line : `${line}, ${extra}`,
+    lat: place.lat,
+    lng: place.lng,
   };
 }
 
@@ -53,7 +52,7 @@ export async function quoteCart(
       body: {
         restaurantId: cart.restaurantId,
         items: itemsOf(cart),
-        address: addressOf(""),
+        address: await addressOf(""),
       },
     });
     return { quote };
@@ -105,7 +104,8 @@ export async function placeOrder(
         items: itemsOf(cart),
         deliveryType,
         paymentMethod,
-        address: deliveryType === "PICKUP" ? undefined : addressOf(detail),
+        address:
+          deliveryType === "PICKUP" ? undefined : await addressOf(detail),
         comment: comment === "" ? undefined : comment,
       },
     });

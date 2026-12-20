@@ -1,6 +1,6 @@
 import { cache } from "react";
+import { currentAddress } from "./address";
 import { fetchApi } from "./api";
-import { DELIVERY_POINT } from "./delivery-point";
 import type { Cuisine, RestaurantDetail, RestaurantSummary } from "./types";
 
 export interface RestaurantFilters {
@@ -11,7 +11,10 @@ export interface RestaurantFilters {
   sort?: "name";
 }
 
-const deliveryPoint = { lat: DELIVERY_POINT.lat, lng: DELIVERY_POINT.lng };
+async function deliveryPoint() {
+  const { lat, lng } = await currentAddress();
+  return { lat, lng };
+}
 
 export function hasFilters(filters: RestaurantFilters): boolean {
   return Object.values(filters).some((value) => value !== undefined);
@@ -35,16 +38,17 @@ export function getCuisines(): Promise<Cuisine[]> {
   return fetchApi<Cuisine[]>("/cuisines");
 }
 
-export function getRestaurants(
+export async function getRestaurants(
   filters: RestaurantFilters,
 ): Promise<RestaurantSummary[]> {
   return fetchApi<RestaurantSummary[]>("/restaurants", {
-    query: { ...filters, ...deliveryPoint, sort: filters.sort ?? "eta" },
+    query: { ...filters, ...(await deliveryPoint()), sort: filters.sort ?? "eta" },
   });
 }
 
-export const getRestaurant = cache((id: string): Promise<RestaurantDetail> =>
-  fetchApi<RestaurantDetail>(`/restaurants/${encodeURIComponent(id)}`, {
-    query: deliveryPoint,
-  }),
+export const getRestaurant = cache(
+  async (id: string): Promise<RestaurantDetail> =>
+    fetchApi<RestaurantDetail>(`/restaurants/${encodeURIComponent(id)}`, {
+      query: await deliveryPoint(),
+    }),
 );

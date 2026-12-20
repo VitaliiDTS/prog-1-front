@@ -12,7 +12,7 @@ import {
   hasFilters,
   type RestaurantFilters,
 } from "@/lib/catalog";
-import { DELIVERY_POINT } from "@/lib/delivery-point";
+import { currentAddress } from "@/lib/address";
 import { formatPrice } from "@/lib/format";
 import {
   firstValue,
@@ -78,13 +78,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     sort: sortOrder(params.sort),
   };
   const catalog = await loadCatalog(filters);
+  const address = await currentAddress();
   const filtering = hasFilters(filters);
 
   return (
     <main className="page-container flex flex-1 flex-col gap-11 pt-7 pb-18">
       {catalog ? (
         <>
-          {!filtering && <Hero restaurants={catalog.restaurants} />}
+          {!filtering && <Hero restaurants={catalog.restaurants} place={address.name} />}
           <CuisineTiles cuisines={catalog.cuisines} filters={filters} />
           {!filtering && <Collections />}
           <Results restaurants={catalog.restaurants} filters={filters} />
@@ -104,9 +105,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
 interface HeroProps {
   restaurants: RestaurantSummary[];
+  place: string;
 }
 
-function Hero({ restaurants }: HeroProps) {
+function Hero({ restaurants, place }: HeroProps) {
   const deliveries = restaurants.flatMap((restaurant) =>
     restaurant.isOpen && restaurant.delivery?.available
       ? [restaurant.delivery]
@@ -134,7 +136,7 @@ function Hero({ restaurants }: HeroProps) {
         </h1>
         <p className="max-w-[30rem] text-[17px] leading-normal text-[#c9d0df]">
           {deliveries.length > 0
-            ? `The fastest order reaches ${DELIVERY_POINT.name} in about ${fastest} minutes, with delivery from ${formatPrice(String(cheapest))}.`
+            ? `The fastest order reaches ${place} in about ${fastest} minutes, with delivery from ${formatPrice(String(cheapest))}.`
             : "Every kitchen is closed right now. Browse the menus and come back when they open."}
         </p>
         {deliveries.length > 0 && (

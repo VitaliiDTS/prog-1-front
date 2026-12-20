@@ -15,7 +15,7 @@ import {
   type FoodArt as Art,
 } from "@/lib/artwork";
 import { getRestaurant } from "@/lib/catalog";
-import { DELIVERY_POINT } from "@/lib/delivery-point";
+import { currentAddress } from "@/lib/address";
 import { formatDistance, formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import type { RestaurantDetail } from "@/lib/types";
@@ -45,6 +45,7 @@ export default async function RestaurantPage({
 }: PageProps<"/restaurants/[id]">) {
   const { id } = await params;
   const restaurant = await loadRestaurant(id);
+  const address = await currentAddress();
   const art = restaurantArt(restaurant.cuisines);
   const [left, right] = sideArt(restaurant, art);
 
@@ -94,7 +95,7 @@ export default async function RestaurantPage({
               </span>
             </div>
           </div>
-          <DeliveryFacts restaurant={restaurant} />
+          <DeliveryFacts restaurant={restaurant} place={address.name} />
         </div>
       </section>
 
@@ -203,7 +204,11 @@ function OpenStatus({ restaurant }: RestaurantProps) {
   );
 }
 
-function DeliveryFacts({ restaurant }: RestaurantProps) {
+interface DeliveryFactsProps extends RestaurantProps {
+  place: string;
+}
+
+function DeliveryFacts({ restaurant, place }: DeliveryFactsProps) {
   const { delivery } = restaurant;
   const minimum = (
     <Fact
@@ -223,7 +228,7 @@ function DeliveryFacts({ restaurant }: RestaurantProps) {
         <Fact
           label="Delivery"
           value="Out of range"
-          note={`${formatDistance(delivery.distanceKm)} from ${DELIVERY_POINT.name}`}
+          note={`${formatDistance(delivery.distanceKm)} from ${place}`}
         />
         {minimum}
       </dl>
@@ -235,7 +240,7 @@ function DeliveryFacts({ restaurant }: RestaurantProps) {
       <Fact
         label="Delivery"
         value={`${delivery.etaMinutes} min`}
-        note={`to ${DELIVERY_POINT.name}`}
+        note={`to ${place}`}
       />
       <Fact
         label="Delivery fee"

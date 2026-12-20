@@ -10,7 +10,6 @@ import { OrderSummary } from "@/components/order-summary";
 import { StorkMessage } from "@/components/stork-message";
 import { SubmitButton } from "@/components/submit-button";
 import { cartSubtotal, DELIVERY_LABELS, DELIVERY_NOTES } from "@/lib/cart";
-import { DELIVERY_POINT } from "@/lib/delivery-point";
 import { formatPrice } from "@/lib/format";
 import { placeOrder } from "@/lib/order-actions";
 import { emptyPlaceOrderState } from "@/lib/order-state";
@@ -19,9 +18,10 @@ import { useCartQuote } from "@/lib/use-cart-quote";
 
 interface CheckoutFormProps {
   user: User;
+  address: string;
 }
 
-export function CheckoutForm({ user }: CheckoutFormProps) {
+export function CheckoutForm({ user, address }: CheckoutFormProps) {
   const router = useRouter();
   const { cart, ready, clear } = useCart();
   const { quote, message, loading } = useCartQuote(cart);
@@ -110,8 +110,8 @@ export function CheckoutForm({ user }: CheckoutFormProps) {
           ) : (
             <>
               <p className="rounded-2xl bg-sand px-4 py-3 text-sm">
-                {DELIVERY_POINT.name}, {DELIVERY_POINT.address}. Choosing
-                another address comes with the map.
+                {address}. Change it in the header if the courier should go
+                somewhere else.
               </p>
               <label className="flex flex-col gap-1.5">
                 <span className="text-sm font-semibold">
