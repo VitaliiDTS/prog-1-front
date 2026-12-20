@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartBar } from "@/components/cart-bar";
+import { FavoriteHeart } from "@/components/favorite-heart";
 import { FoodArt } from "@/components/food-art";
 import { MenuComponentCard } from "@/components/menu-component-card";
 import { PriceLevel } from "@/components/price-level";
@@ -14,8 +15,9 @@ import {
   restaurantArt,
   type FoodArt as Art,
 } from "@/lib/artwork";
-import { getRestaurant } from "@/lib/catalog";
 import { currentAddress } from "@/lib/address";
+import { getRestaurant } from "@/lib/catalog";
+import { getFavoriteIds } from "@/lib/favorites";
 import { formatDistance, formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import type { RestaurantDetail } from "@/lib/types";
@@ -46,6 +48,8 @@ export default async function RestaurantPage({
   const { id } = await params;
   const restaurant = await loadRestaurant(id);
   const address = await currentAddress();
+  const favorites = await getFavoriteIds();
+  const favorite = favorites === null ? undefined : favorites.includes(id);
   const art = restaurantArt(restaurant.cuisines);
   const [left, right] = sideArt(restaurant, art);
 
@@ -75,9 +79,19 @@ export default async function RestaurantPage({
         </div>
         <div className="flex flex-wrap items-start justify-between gap-6 px-6 pt-6 pb-6.5 sm:px-7">
           <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-2">
-            <h1 className="font-display text-[clamp(1.75rem,4vw,2.25rem)] font-bold tracking-[-0.035em] text-balance">
-              {restaurant.name}
-            </h1>
+            <div className="flex items-start gap-3">
+              <h1 className="font-display text-[clamp(1.75rem,4vw,2.25rem)] font-bold tracking-[-0.035em] text-balance">
+                {restaurant.name}
+              </h1>
+              {favorite !== undefined && (
+                <FavoriteHeart
+                  restaurantId={restaurant.id}
+                  restaurantName={restaurant.name}
+                  favorite={favorite}
+                  className="mt-0.5 shrink-0"
+                />
+              )}
+            </div>
             <p className="text-[15px] text-muted">
               {restaurant.cuisines.join(" · ")} ·{" "}
               <PriceLevel level={restaurant.priceLevel} /> ·{" "}

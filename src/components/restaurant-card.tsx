@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FavoriteHeart } from "@/components/favorite-heart";
 import { FoodArt } from "@/components/food-art";
 import { PriceLevel } from "@/components/price-level";
 import { artTint, restaurantArt } from "@/lib/artwork";
@@ -7,50 +8,61 @@ import type { RestaurantSummary } from "@/lib/types";
 
 interface RestaurantCardProps {
   restaurant: RestaurantSummary;
+  favorite?: boolean;
 }
 
-export function RestaurantCard({ restaurant }: RestaurantCardProps) {
+export function RestaurantCard({ restaurant, favorite }: RestaurantCardProps) {
   const art = restaurantArt(restaurant.cuisines);
   const { delivery, isOpen } = restaurant;
 
   return (
-    <Link
-      href={`/restaurants/${restaurant.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-card transition-transform hover:-translate-y-0.5"
-    >
-      <div
-        className={`relative flex aspect-[16/10] items-center justify-center ${
-          isOpen ? artTint(art) : "bg-dusk"
-        }`}
+    <div className="relative h-full">
+      <Link
+        href={`/restaurants/${restaurant.id}`}
+        className="group flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-card transition-transform hover:-translate-y-0.5"
       >
-        <FoodArt
-          art={art}
-          size={116}
-          className={isOpen ? undefined : "opacity-55 grayscale-60"}
+        <div
+          className={`relative flex aspect-[16/10] items-center justify-center ${
+            isOpen ? artTint(art) : "bg-dusk"
+          }`}
+        >
+          <FoodArt
+            art={art}
+            size={116}
+            className={isOpen ? undefined : "opacity-55 grayscale-60"}
+          />
+          {isOpen && delivery?.available && (
+            <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold">
+              <ClockIcon />
+              {delivery.etaMinutes} min
+            </span>
+          )}
+          {!isOpen && (
+            <span className="absolute bottom-3 left-3 rounded-full bg-ink px-2.5 py-1 text-[13px] font-semibold text-white">
+              Opens at {restaurant.opensAt}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-1 px-4 pt-3.5 pb-4">
+          <h3 className="text-[17px] font-bold tracking-tight group-hover:text-accent-strong">
+            {restaurant.name}
+          </h3>
+          <p className="text-sm text-muted">
+            {restaurant.cuisines.join(" · ")} ·{" "}
+            <PriceLevel level={restaurant.priceLevel} />
+          </p>
+          <p className="mt-auto pt-1 text-[13px]">{deliveryLine(restaurant)}</p>
+        </div>
+      </Link>
+      {favorite !== undefined && (
+        <FavoriteHeart
+          restaurantId={restaurant.id}
+          restaurantName={restaurant.name}
+          favorite={favorite}
+          className="absolute top-3 right-3 shadow-flat"
         />
-        {isOpen && delivery?.available && (
-          <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold">
-            <ClockIcon />
-            {delivery.etaMinutes} min
-          </span>
-        )}
-        {!isOpen && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-ink px-2.5 py-1 text-[13px] font-semibold text-white">
-            Opens at {restaurant.opensAt}
-          </span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col gap-1 px-4 pt-3.5 pb-4">
-        <h3 className="text-[17px] font-bold tracking-tight group-hover:text-accent-strong">
-          {restaurant.name}
-        </h3>
-        <p className="text-sm text-muted">
-          {restaurant.cuisines.join(" · ")} ·{" "}
-          <PriceLevel level={restaurant.priceLevel} />
-        </p>
-        <p className="mt-auto pt-1 text-[13px]">{deliveryLine(restaurant)}</p>
-      </div>
-    </Link>
+      )}
+    </div>
   );
 }
 

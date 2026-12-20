@@ -13,6 +13,7 @@ import {
   type RestaurantFilters,
 } from "@/lib/catalog";
 import { currentAddress } from "@/lib/address";
+import { getFavoriteIds } from "@/lib/favorites";
 import { formatPrice } from "@/lib/format";
 import {
   firstValue,
@@ -79,16 +80,23 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   };
   const catalog = await loadCatalog(filters);
   const address = await currentAddress();
+  const favorites = await getFavoriteIds();
   const filtering = hasFilters(filters);
 
   return (
     <main className="page-container flex flex-1 flex-col gap-11 pt-7 pb-18">
       {catalog ? (
         <>
-          {!filtering && <Hero restaurants={catalog.restaurants} place={address.name} />}
+          {!filtering && (
+            <Hero restaurants={catalog.restaurants} place={address.name} />
+          )}
           <CuisineTiles cuisines={catalog.cuisines} filters={filters} />
           {!filtering && <Collections />}
-          <Results restaurants={catalog.restaurants} filters={filters} />
+          <Results
+            restaurants={catalog.restaurants}
+            filters={filters}
+            favorites={favorites}
+          />
         </>
       ) : (
         <StorkMessage
@@ -201,9 +209,12 @@ function Collections() {
 interface ResultsProps {
   restaurants: RestaurantSummary[];
   filters: RestaurantFilters;
+  favorites: string[] | null;
 }
 
-function Results({ restaurants, filters }: ResultsProps) {
+function Results({ restaurants, filters, favorites }: ResultsProps) {
+  const liked = (id: string) =>
+    favorites === null ? undefined : favorites.includes(id);
   const open = restaurants.filter((restaurant) => restaurant.isOpen);
   const later = restaurants.filter((restaurant) => !restaurant.isOpen);
 
@@ -252,7 +263,10 @@ function Results({ restaurants, filters }: ResultsProps) {
           <ul className={GRID}>
             {open.map((restaurant) => (
               <li key={restaurant.id}>
-                <RestaurantCard restaurant={restaurant} />
+                <RestaurantCard
+                  restaurant={restaurant}
+                  favorite={liked(restaurant.id)}
+                />
               </li>
             ))}
           </ul>
@@ -283,7 +297,10 @@ function Results({ restaurants, filters }: ResultsProps) {
           <ul className={GRID}>
             {later.map((restaurant) => (
               <li key={restaurant.id}>
-                <RestaurantCard restaurant={restaurant} />
+                <RestaurantCard
+                  restaurant={restaurant}
+                  favorite={liked(restaurant.id)}
+                />
               </li>
             ))}
           </ul>
