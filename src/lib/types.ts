@@ -11,6 +11,11 @@ export interface DeliveryEstimate {
   fee: string;
 }
 
+export interface Rating {
+  average: number;
+  count: number;
+}
+
 export interface RestaurantSummary {
   id: string;
   name: string;
@@ -24,6 +29,7 @@ export interface RestaurantSummary {
   opensAt: string;
   closesAt: string;
   location: { lat: number; lng: number };
+  rating: Rating;
   delivery: DeliveryEstimate | null;
 }
 
@@ -258,4 +264,21 @@ export interface PlusPurchase {
   bought: boolean;
   message: string;
   plusUntil: string | null;
+}
+
+export interface Review {
+  id: string;
+  orderId: string;
+  restaurantId: string;
+  authorName: string;
+  rating: number;
+  text: string;
+  createdAt: string;
+}
+
+export interface RestaurantReviews {
+  restaurantId: string;
+  average: number;
+  count: number;
+  reviews: Review[];
 }
