@@ -83,3 +83,87 @@ export interface Session {
   expiresIn: number;
   user: User;
 }
+
+export type DeliveryType = "STANDARD" | "EXPRESS" | "PICKUP";
+export type PaymentMethod = "CARD_ONLINE" | "CASH";
+
+export type OrderStatus =
+  | "PENDING_PAYMENT"
+  | "PLACED"
+  | "ACCEPTED"
+  | "PREPARING"
+  | "READY"
+  | "DELIVERING"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REJECTED";
+
+export interface DeliveryOptionQuote {
+  type: DeliveryType;
+  available: boolean;
+  unavailableReason: string | null;
+  deliveryFee: string;
+  serviceFee: string;
+  total: string;
+  etaMinutes: number;
+}
+
+export interface CartQuote {
+  restaurantId: string;
+  restaurantName: string;
+  isOpen: boolean;
+  minOrder: string;
+  foodSubtotal: string;
+  belowMinimum: boolean;
+  unavailableItems: string[];
+  options: DeliveryOptionQuote[];
+}
+
+export interface OrderLine {
+  componentId: string | null;
+  name: string;
+  unitPrice: string;
+  quantity: number;
+  note: string;
+  total: string;
+}
+
+export interface Adjustment {
+  label: string;
+  amount: string;
+}
+
+export interface OrderStatusEntry {
+  status: OrderStatus;
+  at: string;
+}
+
+export interface Order {
+  id: string;
+  restaurantId: string;
+  restaurantName: string;
+  status: OrderStatus;
+  deliveryType: DeliveryType;
+  paymentMethod: PaymentMethod;
+  address: string | null;
+  comment: string;
+  lines: OrderLine[];
+  foodSubtotal: string;
+  deliveryFee: string;
+  serviceFee: string;
+  adjustments: Adjustment[];
+  total: string;
+  etaMinutes: number;
+  closeReason: string | null;
+  canCancel: boolean;
+  needsPayment: boolean;
+  createdAt: string;
+  statusChangedAt: string;
+  history: OrderStatusEntry[];
+}
+
+export interface PlacedOrder {
+  order: Order;
+  message: string;
+  paid: boolean;
+}
