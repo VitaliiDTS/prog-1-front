@@ -8,6 +8,7 @@ export interface DeliveryEstimate {
   available: boolean;
   distanceKm: number;
   etaMinutes: number;
+  fee: string;
 }
 
 export interface RestaurantSummary {
@@ -20,6 +21,8 @@ export interface RestaurantSummary {
   minOrder: string;
   avgPrepMinutes: number;
   isOpen: boolean;
+  opensAt: string;
+  closesAt: string;
   location: { lat: number; lng: number };
   delivery: DeliveryEstimate | null;
 }
@@ -30,6 +33,7 @@ export interface MenuItem {
   name: string;
   description: string;
   price: string;
+  weightGrams: number | null;
   available: boolean;
 }
 
@@ -46,6 +50,7 @@ export interface ComboMeal {
   price: string;
   fullPrice: string;
   discountPercent: number;
+  weightGrams: number | null;
   available: boolean;
   parts: ComboPart[];
 }
