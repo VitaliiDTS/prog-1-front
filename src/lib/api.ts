@@ -16,7 +16,7 @@ export class ApiError extends Error {
 export type QueryParams = Record<string, string | number | undefined>;
 
 export interface RequestOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   query?: QueryParams;
   body?: unknown;
   token?: string;

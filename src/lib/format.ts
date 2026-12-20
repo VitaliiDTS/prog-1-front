@@ -45,3 +45,14 @@ const clockTime = new Intl.DateTimeFormat("en-GB", {
 export function formatTime(iso: string): string {
   return clockTime.format(new Date(iso));
 }
+
+const dayAndTime = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function formatDateTime(iso: string): string {
+  return dayAndTime.format(new Date(iso));
+}
