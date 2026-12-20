@@ -34,7 +34,7 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | Route | What it shows |
 | --- | --- |
 | `/` | Places that deliver now and those opening later, cuisine tiles, collections, sorting (fastest or A–Z), filters for delivery under 30 minutes and price, search by name |
-| `/restaurants/[id]` | Opening hours, delivery time, fee and distance, minimum order, menu sections with dish weights and combo meals with their discount. A dish opens a dialog with its description, a quantity and a note for the kitchen |
+| `/restaurants/[id]` | Opening hours, delivery time, fee and distance, minimum order, the rating, menu sections with dish weights and combo meals with their discount, and the reviews. A dish opens a dialog with its description, a quantity and a note for the kitchen |
 | `/sign-in`, `/sign-up` | Sign in and sign up. Both keep a safe `next` path and send you back to where you were |
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
@@ -47,6 +47,10 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 ## Your account
 
 The heart on a restaurant card or on the restaurant page saves a favourite; the account page lists them and the orders you have placed. "Repeat order" reads the order, takes today's prices from the menu, leaves out what is no longer available, fills the cart and opens it.
+
+## Reviews
+
+A delivered order can be reviewed once, from its own page: 1–5 stars and a few words. The rating sits on the restaurant card and next to the opening hours, and the reviews are at the bottom of the restaurant page. Nothing is seeded, so a restaurant nobody has ordered from says "No reviews yet".
 
 ## Points and Leleka Plus
 
