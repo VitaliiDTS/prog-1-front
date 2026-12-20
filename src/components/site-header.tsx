@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AccountMenu } from "@/components/account-menu";
+import { CartButton } from "@/components/cart-button";
 import { BrandLogo } from "@/components/brand-logo";
 import { HeaderSearch, SearchBox } from "@/components/header-search";
 import { DELIVERY_POINT } from "@/lib/delivery-point";
@@ -12,7 +13,7 @@ export async function SiteHeader() {
     <header className="border-b border-line bg-linen/95 backdrop-blur lg:sticky lg:top-0 lg:z-20">
       <div className="page-container flex flex-wrap items-center gap-x-5 gap-y-3 py-3.5">
         <BrandLogo />
-        <p className="flex min-h-12 items-center gap-2.5 rounded-2xl border border-edge bg-white px-4">
+        <p className="hidden min-h-12 items-center gap-2.5 rounded-2xl border border-edge bg-white px-4 sm:flex lg:max-xl:hidden">
           <svg
             width="20"
             height="20"
@@ -38,6 +39,7 @@ export async function SiteHeader() {
         <Suspense fallback={<SearchBox />}>
           <HeaderSearch />
         </Suspense>
+        <CartButton />
         <AccountMenu user={user} />
       </div>
     </header>

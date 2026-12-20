@@ -10,7 +10,7 @@ interface SearchBoxProps {
 
 export function SearchBox({ defaultValue }: SearchBoxProps) {
   return (
-    <Form action="/" role="search" className="flex min-w-0 flex-[1_1_16rem]">
+    <Form action="/" role="search" className="flex min-w-0 flex-[1_1_12rem]">
       <label className="flex min-h-12 flex-1 cursor-text items-center gap-2.5 rounded-2xl bg-sand px-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent">
         <svg
           width="20"
