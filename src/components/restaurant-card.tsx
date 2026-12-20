@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FavoriteHeart } from "@/components/favorite-heart";
 import { FoodArt } from "@/components/food-art";
 import { PriceLevel } from "@/components/price-level";
+import { Stars } from "@/components/stars";
 import { artTint, restaurantArt } from "@/lib/artwork";
 import { formatDistance, formatPrice } from "@/lib/format";
 import type { RestaurantSummary } from "@/lib/types";
@@ -51,6 +52,13 @@ export function RestaurantCard({ restaurant, favorite }: RestaurantCardProps) {
             {restaurant.cuisines.join(" · ")} ·{" "}
             <PriceLevel level={restaurant.priceLevel} />
           </p>
+          {restaurant.rating.count > 0 && (
+            <p className="flex items-center gap-1.5 text-sm">
+              <Stars rating={restaurant.rating.average} size={14} />
+              <span className="font-semibold">{restaurant.rating.average}</span>
+              <span className="text-muted">({restaurant.rating.count})</span>
+            </p>
+          )}
           <p className="mt-auto pt-1 text-[13px]">{deliveryLine(restaurant)}</p>
         </div>
       </Link>

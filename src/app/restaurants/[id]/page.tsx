@@ -6,6 +6,8 @@ import { FavoriteHeart } from "@/components/favorite-heart";
 import { FoodArt } from "@/components/food-art";
 import { MenuComponentCard } from "@/components/menu-component-card";
 import { PriceLevel } from "@/components/price-level";
+import { ReviewList } from "@/components/review-list";
+import { Stars } from "@/components/stars";
 import { StorkMessage } from "@/components/stork-message";
 import { ApiError } from "@/lib/api";
 import {
@@ -20,7 +22,8 @@ import { getRestaurant } from "@/lib/catalog";
 import { getFavoriteIds } from "@/lib/favorites";
 import { formatDistance, formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
-import type { RestaurantDetail } from "@/lib/types";
+import { getRestaurantReviews } from "@/lib/reviews";
+import type { Rating, RestaurantDetail } from "@/lib/types";
 
 async function loadRestaurant(id: string): Promise<RestaurantDetail> {
   if (!isUuid(id)) {
@@ -49,6 +52,7 @@ export default async function RestaurantPage({
   const restaurant = await loadRestaurant(id);
   const address = await currentAddress();
   const favorites = await getFavoriteIds();
+  const reviews = await getRestaurantReviews(id);
   const favorite = favorites === null ? undefined : favorites.includes(id);
   const art = restaurantArt(restaurant.cuisines);
   const [left, right] = sideArt(restaurant, art);
@@ -102,8 +106,9 @@ export default async function RestaurantPage({
                 {restaurant.description}
               </p>
             )}
-            <div className="mt-1 flex flex-wrap gap-2">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               <OpenStatus restaurant={restaurant} />
+              <RatingBadge rating={restaurant.rating} />
               <span className="rounded-full bg-sand px-2.5 py-1 text-[13px] font-semibold">
                 {openingHours(restaurant)}
               </span>
@@ -161,6 +166,24 @@ export default async function RestaurantPage({
               </div>
             </section>
           ))}
+          <section
+            id="reviews"
+            aria-labelledby="reviews-heading"
+            className="flex scroll-mt-16 flex-col gap-3.5 lg:scroll-mt-36"
+          >
+            <h2
+              id="reviews-heading"
+              className="font-display text-[22px] font-medium tracking-tight"
+            >
+              Reviews
+              {reviews.count > 0 && (
+                <span className="ml-2 text-base font-normal text-muted">
+                  {reviews.average} out of 5 · {reviews.count}
+                </span>
+              )}
+            </h2>
+            <ReviewList reviews={reviews.reviews} />
+          </section>
           <p className="text-[13px] text-muted">
             Dishes, prices and weights come from the restaurant’s public menus
             and are used for this course project only.
@@ -172,6 +195,28 @@ export default async function RestaurantPage({
         </>
       )}
     </main>
+  );
+}
+
+function RatingBadge({ rating }: { rating: Rating }) {
+  if (rating.count === 0) {
+    return (
+      <a
+        href="#reviews"
+        className="rounded-full bg-sand px-2.5 py-1 text-[13px] font-semibold hover:text-accent-strong"
+      >
+        No reviews yet
+      </a>
+    );
+  }
+  return (
+    <a
+      href="#reviews"
+      className="flex items-center gap-1.5 rounded-full bg-sand px-2.5 py-1 text-[13px] font-semibold hover:text-accent-strong"
+    >
+      <Stars rating={rating.average} size={13} />
+      {rating.average} · {rating.count}
+    </a>
   );
 }
 
