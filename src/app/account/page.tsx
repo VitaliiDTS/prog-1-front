@@ -5,6 +5,7 @@ import { RepeatOrderButton } from "@/components/repeat-order-button";
 import { RestaurantCard } from "@/components/restaurant-card";
 import { StorkMessage } from "@/components/stork-message";
 import { getFavorites } from "@/lib/favorites";
+import { getLoyalty } from "@/lib/loyalty";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { isClosed, STATUS_LABELS } from "@/lib/order-status";
 import { getOrders } from "@/lib/orders";
@@ -15,7 +16,11 @@ export const metadata: Metadata = { title: "Your account" };
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
-  const [favorites, orders] = await Promise.all([getFavorites(), getOrders()]);
+  const [favorites, orders, loyalty] = await Promise.all([
+    getFavorites(),
+    getOrders(),
+    getLoyalty(),
+  ]);
 
   return (
     <main className="page-container flex flex-1 flex-col gap-10 pt-7 pb-18">
@@ -29,6 +34,26 @@ export default async function AccountPage() {
             Profile
           </h2>
           <ProfileForm user={user} />
+          {loyalty !== null && (
+            <Link
+              href="/account/loyalty"
+              className="flex flex-col gap-1 rounded-[20px] bg-ink px-5 py-5 text-white hover:brightness-110 sm:px-6"
+            >
+              <span className="text-sm text-[#c9d0df]">
+                Points and Leleka Plus
+              </span>
+              <strong className="font-display text-2xl font-bold">
+                {loyalty.points} points
+              </strong>
+              <span className="text-[15px] text-[#c9d0df]">
+                {loyalty.plus
+                  ? "Leleka Plus · standard delivery is free"
+                  : loyalty.regular
+                    ? `Regular customer · −${loyalty.regularDiscountPercent}% on dishes`
+                    : `${loyalty.ordersUntilRegular} more delivered orders to become a regular`}
+              </span>
+            </Link>
+          )}
         </section>
 
         <section className="flex min-w-0 flex-[2_1_26rem] flex-col gap-3.5">
