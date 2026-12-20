@@ -32,6 +32,7 @@ interface CartContextValue {
   pending: AddToCart | null;
   add: (item: AddToCart) => void;
   replaceWith: (item: AddToCart) => void;
+  replaceCart: (cart: Cart) => void;
   dismissPending: () => void;
   setQuantity: (componentId: string, quantity: number) => void;
   clear: () => void;
@@ -85,6 +86,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     writeCart(started(item));
   }, []);
 
+  const replaceCart = useCallback((next: Cart) => {
+    setPending(null);
+    writeCart(next);
+  }, []);
+
   const add = useCallback((item: AddToCart) => {
     const current = readCart();
     if (current === null) {
@@ -120,11 +126,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pending,
       add,
       replaceWith,
+      replaceCart,
       dismissPending: () => setPending(null),
       setQuantity,
       clear: () => writeCart(null),
     }),
-    [cart, ready, pending, add, replaceWith, setQuantity],
+    [cart, ready, pending, add, replaceWith, replaceCart, setQuantity],
   );
 
   return <CartContext value={value}>{children}</CartContext>;
