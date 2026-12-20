@@ -190,3 +190,34 @@ export interface OrderStatusMessage {
   etaMinutes: number;
   closeReason: string | null;
 }
+
+export interface MapPoint {
+  label: string;
+  lat: number;
+  lng: number;
+}
+
+export interface DeliveryPlan {
+  orderId: string;
+  status: OrderStatus;
+  restaurant: MapPoint;
+  destination: MapPoint | null;
+  route: [number, number][];
+  distanceKm: number;
+  courier: { lat: number; lng: number; progress: number } | null;
+}
+
+export interface CourierPosition {
+  orderId: string;
+  lat: number;
+  lng: number;
+  progress: number;
+  arrived: boolean;
+}
+
+export interface Place {
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+}
