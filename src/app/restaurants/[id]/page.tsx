@@ -1,62 +1,257 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FoodArt } from "@/components/food-art";
 import { MenuComponentCard } from "@/components/menu-component-card";
 import { PriceLevel } from "@/components/price-level";
+import { StorkMessage } from "@/components/stork-message";
 import { ApiError } from "@/lib/api";
+import {
+  artTint,
+  cuisineArt,
+  dishArt,
+  restaurantArt,
+  type FoodArt as Art,
+} from "@/lib/artwork";
 import { getRestaurant } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
+import { DELIVERY_POINT } from "@/lib/delivery-point";
+import { formatDistance, formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
+import type { RestaurantDetail } from "@/lib/types";
 
-export default async function RestaurantPage({
-  params,
-}: PageProps<"/restaurants/[id]">) {
-  const { id } = await params;
+async function loadRestaurant(id: string): Promise<RestaurantDetail> {
   if (!isUuid(id)) {
     notFound();
   }
-  const restaurant = await getRestaurant(id).catch((error: unknown) => {
+  return getRestaurant(id).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) {
       notFound();
     }
     throw error;
   });
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/restaurants/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const restaurant = await loadRestaurant(id);
+  return { title: restaurant.name, description: restaurant.description };
+}
+
+export default async function RestaurantPage({
+  params,
+}: PageProps<"/restaurants/[id]">) {
+  const { id } = await params;
+  const restaurant = await loadRestaurant(id);
+  const art = restaurantArt(restaurant.cuisines);
+  const [left, right] = sideArt(restaurant, art);
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12">
-      <Link href="/" className="text-sm underline">
-        All restaurants
-      </Link>
+    <main className="page-container flex flex-1 flex-col gap-7 pt-6 pb-18">
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
+        <ol className="flex flex-wrap gap-2">
+          <li>
+            <Link href="/" className="hover:text-accent-strong">
+              Restaurants
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="font-semibold text-ink">
+            {restaurant.name}
+          </li>
+        </ol>
+      </nav>
 
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {restaurant.name}
-        </h1>
-        {restaurant.description && (
-          <p className="text-zinc-600 dark:text-zinc-400">
-            {restaurant.description}
-          </p>
-        )}
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {restaurant.cuisines.join(" · ")} ·{" "}
-          <PriceLevel level={restaurant.priceLevel} /> · {restaurant.address}
-        </p>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Ready in about {restaurant.avgPrepMinutes} min · min. order{" "}
-          {formatPrice(restaurant.minOrder)}
-          {!restaurant.isOpen && " · closed now"}
-        </p>
-      </header>
-
-      {restaurant.menu.map((section) => (
-        <section key={section.id} className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{section.name}</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {section.components.map((component) => (
-              <MenuComponentCard key={component.id} component={component} />
-            ))}
+      <section className="overflow-hidden rounded-[28px] bg-white shadow-flat">
+        <div
+          className={`flex h-50 items-end justify-center overflow-hidden ${artTint(art)}`}
+        >
+          <FoodArt art={left} size={150} className="-mb-2 hidden sm:block" />
+          <FoodArt art={art} size={210} className="-mb-6" priority />
+          <FoodArt art={right} size={140} className="-mb-1.5 hidden sm:block" />
+        </div>
+        <div className="flex flex-wrap items-start justify-between gap-6 px-6 pt-6 pb-6.5 sm:px-7">
+          <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-2">
+            <h1 className="font-display text-[clamp(1.75rem,4vw,2.25rem)] font-bold tracking-[-0.035em] text-balance">
+              {restaurant.name}
+            </h1>
+            <p className="text-[15px] text-muted">
+              {restaurant.cuisines.join(" · ")} ·{" "}
+              <PriceLevel level={restaurant.priceLevel} /> ·{" "}
+              {restaurant.address}
+            </p>
+            {restaurant.description && (
+              <p className="max-w-xl text-[15px] text-pretty">
+                {restaurant.description}
+              </p>
+            )}
+            <div className="mt-1 flex flex-wrap gap-2">
+              <OpenStatus restaurant={restaurant} />
+              <span className="rounded-full bg-sand px-2.5 py-1 text-[13px] font-semibold">
+                {openingHours(restaurant)}
+              </span>
+            </div>
           </div>
-        </section>
-      ))}
+          <DeliveryFacts restaurant={restaurant} />
+        </div>
+      </section>
+
+      {restaurant.menu.length === 0 ? (
+        <StorkMessage pose="look" title="This menu is empty for now">
+          <p>The restaurant hasn’t added any dishes yet.</p>
+        </StorkMessage>
+      ) : (
+        <>
+          {restaurant.menu.length > 1 && (
+            <nav
+              aria-label="Menu sections"
+              className="sticky top-0 z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-linen px-1 pt-1 pb-2.5 lg:top-[77px]"
+            >
+              {restaurant.menu.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#section-${section.id}`}
+                  className="flex min-h-10 shrink-0 items-center rounded-full bg-white px-3.5 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--color-edge)] hover:text-accent-strong"
+                >
+                  {section.name}
+                </a>
+              ))}
+            </nav>
+          )}
+          {restaurant.menu.map((section) => (
+            <section
+              key={section.id}
+              id={`section-${section.id}`}
+              aria-labelledby={`heading-${section.id}`}
+              className="flex scroll-mt-16 flex-col gap-3.5 lg:scroll-mt-36"
+            >
+              <h2
+                id={`heading-${section.id}`}
+                className="font-display text-[22px] font-medium tracking-tight"
+              >
+                {section.name}
+              </h2>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(19rem,100%),1fr))] gap-3">
+                {section.components.map((component) => (
+                  <MenuComponentCard
+                    key={component.id}
+                    component={component}
+                    fallbackArt={art}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+          <p className="text-[13px] text-muted">
+            Dishes, prices and weights come from the restaurant’s public menus
+            and are used for this course project only.
+          </p>
+        </>
+      )}
     </main>
+  );
+}
+
+function sideArt(restaurant: RestaurantDetail, main: Art): [Art, Art] {
+  const candidates = [
+    ...restaurant.cuisines.map(cuisineArt),
+    ...restaurant.menu.flatMap((section) =>
+      section.components.map((component) => dishArt(component.name, main)),
+    ),
+  ];
+  const others = new Set(
+    candidates.filter((art): art is Art => art !== undefined && art !== main),
+  );
+  const [left = main, right = main] = others;
+  return [left, right];
+}
+
+function openingHours(restaurant: RestaurantDetail): string {
+  return restaurant.opensAt === restaurant.closesAt
+    ? "Open 24 hours"
+    : `Hours ${restaurant.opensAt}–${restaurant.closesAt}`;
+}
+
+interface RestaurantProps {
+  restaurant: RestaurantDetail;
+}
+
+function OpenStatus({ restaurant }: RestaurantProps) {
+  if (restaurant.isOpen) {
+    return (
+      <span className="flex items-center gap-1.5 rounded-full bg-mint px-2.5 py-1 text-[13px] font-semibold text-success-strong">
+        <span
+          aria-hidden="true"
+          className="size-1.75 rounded-full bg-success"
+        />
+        Open now
+      </span>
+    );
+  }
+  return (
+    <span className="rounded-full bg-blush px-2.5 py-1 text-[13px] font-semibold text-accent-strong">
+      Closed · opens at {restaurant.opensAt}
+    </span>
+  );
+}
+
+function DeliveryFacts({ restaurant }: RestaurantProps) {
+  const { delivery } = restaurant;
+  const minimum = (
+    <Fact
+      label="Minimum order"
+      value={formatPrice(restaurant.minOrder)}
+      note="before delivery"
+    />
+  );
+
+  if (!delivery) {
+    return <dl className="flex flex-wrap gap-x-7 gap-y-3">{minimum}</dl>;
+  }
+
+  if (restaurant.isOpen && !delivery.available) {
+    return (
+      <dl className="flex flex-wrap gap-x-7 gap-y-3">
+        <Fact
+          label="Delivery"
+          value="Out of range"
+          note={`${formatDistance(delivery.distanceKm)} from ${DELIVERY_POINT.name}`}
+        />
+        {minimum}
+      </dl>
+    );
+  }
+
+  return (
+    <dl className="flex flex-wrap gap-x-7 gap-y-3">
+      <Fact
+        label="Delivery"
+        value={`${delivery.etaMinutes} min`}
+        note={`to ${DELIVERY_POINT.name}`}
+      />
+      <Fact
+        label="Delivery fee"
+        value={formatPrice(delivery.fee)}
+        note={`${formatDistance(delivery.distanceKm)} away`}
+      />
+      {minimum}
+    </dl>
+  );
+}
+
+interface FactProps {
+  label: string;
+  value: string;
+  note: string;
+}
+
+function Fact({ label, value, note }: FactProps) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="text-xl font-bold">{value}</dd>
+      <dd className="text-[13px] text-muted">{note}</dd>
+    </div>
   );
 }

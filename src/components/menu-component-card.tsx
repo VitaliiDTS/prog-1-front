@@ -1,62 +1,78 @@
-import { formatPrice } from "@/lib/format";
-import type { ComboPart, MenuComponent } from "@/lib/types";
+import { FoodArt } from "@/components/food-art";
+import { artTint, dishArt, type FoodArt as Art } from "@/lib/artwork";
+import { formatPrice, formatWeight } from "@/lib/format";
+import type { MenuComponent } from "@/lib/types";
 
 interface MenuComponentCardProps {
   component: MenuComponent;
+  fallbackArt: Art;
 }
 
-export function MenuComponentCard({ component }: MenuComponentCardProps) {
+export function MenuComponentCard({
+  component,
+  fallbackArt,
+}: MenuComponentCardProps) {
+  const art = dishArt(component.name, fallbackArt);
   const discounted =
     component.type === "COMBO" && component.price !== component.fullPrice;
 
   return (
     <article
-      className={`flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800 ${
+      className={`flex gap-3.5 rounded-[18px] bg-white p-3.5 shadow-flat ${
         component.available ? "" : "opacity-60"
       }`}
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-medium">{component.name}</h3>
-        <p className="shrink-0 text-sm font-semibold">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <h3 className="leading-snug font-semibold">{component.name}</h3>
+        {component.description && (
+          <p className="line-clamp-3 text-[13px] leading-snug text-muted">
+            {component.description}
+          </p>
+        )}
+        {component.type === "COMBO" && (
+          <ul className="text-[13px] leading-snug text-muted">
+            {component.parts.map((part) => (
+              <li key={part.component.id}>
+                {part.quantity} × {part.component.name}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-auto pt-1 text-sm">
+          <strong
+            className={`font-bold ${discounted ? "text-accent-strong" : ""}`}
+          >
+            {formatPrice(component.price)}
+          </strong>
           {discounted && (
-            <del className="mr-2 font-normal text-zinc-600 dark:text-zinc-400">
+            <del className="ml-1.5 text-muted">
               <span className="sr-only">Full price </span>
               {formatPrice(component.fullPrice)}
             </del>
           )}
-          {formatPrice(component.price)}
-        </p>
-      </div>
-      {component.description && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {component.description}
-        </p>
-      )}
-      {component.type === "COMBO" && <ComboContents parts={component.parts} />}
-      {!component.available && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Not available right now
-        </p>
-      )}
-    </article>
-  );
-}
-
-interface ComboContentsProps {
-  parts: ComboPart[];
-}
-
-function ComboContents({ parts }: ComboContentsProps) {
-  return (
-    <ul className="ml-4 list-disc text-sm text-zinc-600 dark:text-zinc-400">
-      {parts.map((part) => (
-        <li key={part.component.id}>
-          {part.quantity} × {part.component.name}
-          {part.component.type === "COMBO" && (
-            <ComboContents parts={part.component.parts} />
+          {component.weightGrams !== null && (
+            <span className="text-muted">
+              {" "}
+              · {formatWeight(component.weightGrams)}
+            </span>
           )}
-        </li>
-      ))}
-    </ul>
+        </p>
+        {!component.available && (
+          <p className="text-[13px] font-semibold text-muted">
+            Not available right now
+          </p>
+        )}
+      </div>
+      <div
+        className={`relative flex size-26 flex-none items-center justify-center rounded-2xl ${artTint(art)}`}
+      >
+        <FoodArt art={art} size={84} />
+        {component.type === "COMBO" && component.discountPercent > 0 && (
+          <span className="absolute top-2 left-2 rounded-lg bg-accent px-2 py-0.5 text-xs font-bold text-white">
+            −{component.discountPercent}%
+          </span>
+        )}
+      </div>
+    </article>
   );
 }
