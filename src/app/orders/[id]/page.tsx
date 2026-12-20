@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CancelOrderButton } from "@/components/cancel-order-button";
+import { OrderStatusWatcher } from "@/components/order-status-watcher";
 import { OrderSummary } from "@/components/order-summary";
 import { OrderTimeline } from "@/components/order-timeline";
 import { StorkMessage } from "@/components/stork-message";
@@ -29,6 +30,8 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
   return (
     <main className="page-container flex flex-1 flex-col gap-6 pt-7 pb-18">
+      <OrderStatusWatcher orderId={order.id} status={order.status} />
+
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/" className="hover:text-accent-strong">
           Restaurants
@@ -142,6 +145,18 @@ function refundNote(order: Order): string {
     : "The card was never charged.";
 }
 
+function whereLine(order: Order): string {
+  if (order.deliveryType === "PICKUP") {
+    return isClosed(order.status)
+      ? `You collected it at ${order.restaurantName}.`
+      : `Collect it at ${order.restaurantName}.`;
+  }
+  const address = order.address ?? "your address";
+  return isClosed(order.status)
+    ? `The courier brought it to ${address}.`
+    : `The courier brings it to ${address}.`;
+}
+
 function Arrival({ order }: { order: Order }) {
   return (
     <section className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[28px] bg-ink px-6 py-7 text-white sm:px-9">
@@ -158,11 +173,7 @@ function Arrival({ order }: { order: Order }) {
               ? `Ready in about ${order.etaMinutes} minutes`
               : `Arriving in about ${order.etaMinutes} minutes`}
         </h1>
-        <p className="text-[15px] text-[#c9d0df]">
-          {order.deliveryType === "PICKUP"
-            ? `Collect it at ${order.restaurantName}.`
-            : `The courier brings it to ${order.address ?? "your address"}.`}
-        </p>
+        <p className="text-[15px] text-[#c9d0df]">{whereLine(order)}</p>
       </div>
     </section>
   );

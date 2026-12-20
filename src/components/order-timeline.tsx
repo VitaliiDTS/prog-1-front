@@ -13,7 +13,8 @@ export function OrderTimeline({ order }: OrderTimelineProps) {
   return (
     <ol className="flex flex-col gap-3">
       {steps.map((step, index) => {
-        const done = reached.has(step) && index < current;
+        const done =
+          reached.has(step) && (index < current || step === "DELIVERED");
         const now = step === order.status;
         return (
           <li key={step} className="flex items-center gap-3">

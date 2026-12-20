@@ -167,3 +167,26 @@ export interface PlacedOrder {
   message: string;
   paid: boolean;
 }
+
+export interface Notification {
+  id: string;
+  orderId: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface Inbox {
+  items: Notification[];
+  unread: number;
+}
+
+export interface OrderStatusMessage {
+  orderId: string;
+  status: OrderStatus;
+  at: string;
+  etaMinutes: number;
+  closeReason: string | null;
+}
