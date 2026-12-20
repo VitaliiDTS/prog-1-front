@@ -32,8 +32,10 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 
 | Route | What it shows |
 | --- | --- |
-| `/` | Restaurant catalog with search, cuisine and price filters |
-| `/restaurants/[id]` | Restaurant details and its menu, including combo meals and their contents |
+| `/` | Places that deliver now and those opening later, cuisine tiles, collections, sorting (fastest or A–Z), filters for delivery under 30 minutes and price, search by name |
+| `/restaurants/[id]` | Opening hours, delivery time, fee and distance, minimum order, menu sections with dish weights and combo meals with their discount |
+
+Delivery estimates are calculated for one fixed address, Lviv Polytechnic (Bandery St 12). Choosing your own address comes with the map stage.
 
 ## Scripts
 
@@ -50,12 +52,21 @@ CI runs lint, typecheck and build (`.github/workflows/ci.yml`).
 ## Structure
 
 ```text
+public/
+├─ brand/        logo and the stork in four poses
+└─ food/         food illustrations, one per cuisine
 src/
-├─ app/          routes (App Router)
+├─ app/          routes (App Router), loading, error and not-found states
 ├─ components/   shared UI components
-└─ lib/          API client, response types and formatting
+└─ lib/          API client, response types, formatting and artwork rules
 ```
 
 Pages are server components that call the API on every request, so the build does not need a running backend.
 
-Planned areas: cart, orders and account for customers (`/cart`, `/orders`, `/account`), restaurant (`/restaurant`), courier (`/courier`) and admin (`/admin`).
+## Design
+
+The brand is called Leleka (Ukrainian for stork). The palette is warm linen with deep navy and a poppy accent, headings use Unbounded and text uses Onest, both with Cyrillic. Colours, fonts and shadows are Tailwind theme tokens in `src/app/globals.css`.
+
+Restaurants, dishes, prices and weights are real, but the pictures are not photos of them: every image is an illustration drawn for this project. A restaurant gets the picture of its first cuisine, and a dish gets one by keywords in its name (`src/lib/artwork.ts`).
+
+Planned areas: sign-in, cart and checkout, order tracking on a map, account with order history, favourites and loyalty, and an admin panel.
