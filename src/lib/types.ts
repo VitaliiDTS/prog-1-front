@@ -104,11 +104,20 @@ export interface DeliveryOptionQuote {
   unavailableReason: string | null;
   deliveryFee: string;
   serviceFee: string;
+  adjustments: Adjustment[];
   total: string;
   etaMinutes: number;
+  pointsUsed: number;
+}
+
+export interface LoyaltyStatus {
+  points: number;
+  regular: boolean;
+  plus: boolean;
 }
 
 export interface CartQuote {
+  loyalty: LoyaltyStatus;
   restaurantId: string;
   restaurantName: string;
   isOpen: boolean;
@@ -220,4 +229,33 @@ export interface Place {
   address: string;
   lat: number;
   lng: number;
+}
+
+export interface LoyaltyEntry {
+  id: string;
+  orderId: string | null;
+  points: number;
+  reason: string;
+  createdAt: string;
+}
+
+export interface Loyalty {
+  points: number;
+  pointsValue: string;
+  deliveredOrders: number;
+  regular: boolean;
+  ordersUntilRegular: number;
+  regularDiscountPercent: number;
+  plus: boolean;
+  plusUntil: string | null;
+  plusPrice: string;
+  plusDays: number;
+  maxShareOfOrderPercent: number;
+  history: LoyaltyEntry[];
+}
+
+export interface PlusPurchase {
+  bought: boolean;
+  message: string;
+  plusUntil: string | null;
 }
