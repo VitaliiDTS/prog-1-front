@@ -39,12 +39,18 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
 | `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
-| `/account` | Profile (name and phone), favourite restaurants and every order you have placed, with "Repeat order" |
+| `/account` | Profile (name and phone), points, favourite restaurants and every order you have placed, with "Repeat order" |
+| `/account/loyalty` | Points, the regular-customer status, Leleka Plus and the points history |
+| `/pay/plus` | The same test bank page, for the Leleka Plus subscription |
 | `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The map and the timeline follow the order live |
 
 ## Your account
 
 The heart on a restaurant card or on the restaurant page saves a favourite; the account page lists them and the orders you have placed. "Repeat order" reads the order, takes today's prices from the menu, leaves out what is no longer available, fills the cart and opens it.
+
+## Points and Leleka Plus
+
+A delivered order gives 1 point for every 10 UAH of food, and a point is worth 1 UAH. The checkout shows a checkbox once there is something to spend; the server decides how many points actually fit on the order (at most 30% of it) and sends every price change back as a named line, so the summary can say "Regular customer −5%", "Leleka Plus delivery" or "78 points". Leleka Plus is bought on the same test bank page as an order.
 
 ## The delivery address
 
