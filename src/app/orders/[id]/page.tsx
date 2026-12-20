@@ -6,6 +6,8 @@ import { DeliveryMap } from "@/components/delivery-map";
 import { OrderStatusWatcher } from "@/components/order-status-watcher";
 import { OrderSummary } from "@/components/order-summary";
 import { OrderTimeline } from "@/components/order-timeline";
+import { ReviewForm } from "@/components/review-form";
+import { Stars } from "@/components/stars";
 import { StorkMessage } from "@/components/stork-message";
 import { DELIVERY_LABELS } from "@/lib/cart";
 import { getDeliveryPlan } from "@/lib/delivery";
@@ -13,6 +15,7 @@ import { formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import { isClosed, STATUS_LABELS } from "@/lib/order-status";
 import { getOrder } from "@/lib/orders";
+import { getOrderReview } from "@/lib/reviews";
 import { requireUser } from "@/lib/session";
 import type { Order } from "@/lib/types";
 
@@ -31,6 +34,8 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   const closed = order.status === "CANCELLED" || order.status === "REJECTED";
   const plan =
     closed || order.address === null ? null : await getDeliveryPlan(order.id);
+  const delivered = order.status === "DELIVERED";
+  const review = delivered ? await getOrderReview(order.id) : null;
 
   return (
     <main className="page-container flex flex-1 flex-col gap-6 pt-7 pb-18">
@@ -76,6 +81,30 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             {order.canCancel && <CancelOrderButton orderId={order.id} />}
           </section>
         )}
+
+        {delivered &&
+          (review === null ? (
+            <ReviewForm
+              orderId={order.id}
+              restaurantName={order.restaurantName}
+            />
+          ) : (
+            <section className="flex flex-col gap-3 rounded-[20px] bg-white px-5 py-5 shadow-flat sm:px-6">
+              <h2 className="font-display text-xl font-medium tracking-tight">
+                Your review
+              </h2>
+              <Stars rating={review.rating} size={22} />
+              {review.text !== "" && (
+                <p className="text-pretty">{review.text}</p>
+              )}
+              <Link
+                href={`/restaurants/${order.restaurantId}#reviews`}
+                className="text-sm font-semibold hover:text-accent-strong"
+              >
+                See every review of {order.restaurantName}
+              </Link>
+            </section>
+          ))}
 
         <section className="flex flex-col gap-4 rounded-[24px] bg-white px-5 py-5 shadow-flat sm:px-6">
           <h2 className="font-display text-xl font-medium tracking-tight">
