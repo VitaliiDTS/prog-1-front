@@ -1,26 +1,38 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { ApiStatus } from "@/components/api-status";
+import type { Metadata, Viewport } from "next";
+import { Onest, Unbounded } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+const onest = Onest({
+  variable: "--font-onest",
+  subsets: ["latin", "cyrillic"],
+});
+
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin", "cyrillic"],
 });
 
 export const metadata: Metadata = {
-  title: "Food Delivery",
-  description: "Order food from restaurants in Lviv",
+  title: {
+    default: "Leleka · food delivery in Lviv",
+    template: "%s · Leleka",
+  },
+  description: "Order food from Lviv restaurants and track it to your door.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fbf8f3",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`${onest.variable} ${unbounded.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <SiteHeader />
         {children}
-        <footer className="mx-auto w-full max-w-5xl px-6 pb-8">
-          <ApiStatus />
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

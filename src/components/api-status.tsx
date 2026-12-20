@@ -12,9 +12,9 @@ const LABELS: Record<Status, string> = {
 };
 
 const DOT_COLORS: Record<Status, string> = {
-  checking: "bg-zinc-400",
-  ok: "bg-emerald-500",
-  down: "bg-red-500",
+  checking: "bg-edge",
+  ok: "bg-success",
+  down: "bg-accent",
 };
 
 export function ApiStatus() {
@@ -33,13 +33,10 @@ export function ApiStatus() {
   }, []);
 
   return (
-    <p
-      role="status"
-      className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
-    >
+    <p role="status" className="flex items-center gap-2">
       <span
         aria-hidden="true"
-        className={`inline-block h-2.5 w-2.5 rounded-full ${DOT_COLORS[status]}`}
+        className={`inline-block size-2 rounded-full ${DOT_COLORS[status]}`}
       />
       {LABELS[status]}
     </p>
