@@ -66,3 +66,20 @@ export interface MenuSection {
 export interface RestaurantDetail extends RestaurantSummary {
   menu: MenuSection[];
 }
+
+export type Role = "customer" | "courier" | "admin";
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  role: Role;
+}
+
+export interface Session {
+  accessToken: string;
+  tokenType: "Bearer";
+  expiresIn: number;
+  user: User;
+}

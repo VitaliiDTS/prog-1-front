@@ -39,15 +39,12 @@ export function getRestaurants(
   filters: RestaurantFilters,
 ): Promise<RestaurantSummary[]> {
   return fetchApi<RestaurantSummary[]>("/restaurants", {
-    ...filters,
-    ...deliveryPoint,
-    sort: filters.sort ?? "eta",
+    query: { ...filters, ...deliveryPoint, sort: filters.sort ?? "eta" },
   });
 }
 
 export const getRestaurant = cache((id: string): Promise<RestaurantDetail> =>
-  fetchApi<RestaurantDetail>(
-    `/restaurants/${encodeURIComponent(id)}`,
-    deliveryPoint,
-  ),
+  fetchApi<RestaurantDetail>(`/restaurants/${encodeURIComponent(id)}`, {
+    query: deliveryPoint,
+  }),
 );
