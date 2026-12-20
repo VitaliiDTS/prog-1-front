@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CancelOrderButton } from "@/components/cancel-order-button";
+import { DeliveryMap } from "@/components/delivery-map";
 import { OrderStatusWatcher } from "@/components/order-status-watcher";
 import { OrderSummary } from "@/components/order-summary";
 import { OrderTimeline } from "@/components/order-timeline";
 import { StorkMessage } from "@/components/stork-message";
 import { DELIVERY_LABELS } from "@/lib/cart";
+import { getDeliveryPlan } from "@/lib/delivery";
 import { formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import { isClosed, STATUS_LABELS } from "@/lib/order-status";
@@ -27,6 +29,8 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
     notFound();
   }
   const closed = order.status === "CANCELLED" || order.status === "REJECTED";
+  const plan =
+    closed || order.address === null ? null : await getDeliveryPlan(order.id);
 
   return (
     <main className="page-container flex flex-1 flex-col gap-6 pt-7 pb-18">
@@ -57,6 +61,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             <h2 className="font-display text-xl font-medium tracking-tight">
               Where it is
             </h2>
+            {plan !== null && (
+              <DeliveryMap plan={plan} live={order.status === "DELIVERING"} />
+            )}
             <OrderTimeline order={order} />
             {order.needsPayment && (
               <Link
