@@ -26,6 +26,7 @@ export interface RestaurantSummary {
   minOrder: string;
   avgPrepMinutes: number;
   isOpen: boolean;
+  acceptingOrders: boolean;
   opensAt: string;
   closesAt: string;
   location: { lat: number; lng: number };
