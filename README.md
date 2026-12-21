@@ -41,12 +41,18 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
 | `/account` | Profile (name and phone), points, favourite restaurants and every order you have placed, with "Repeat order" |
 | `/account/loyalty` | Points, the regular-customer status, Leleka Plus and the points history |
+| `/admin` | Admin only: the orders board and the people list |
+| `/admin/restaurants`, `/admin/restaurants/[id]` | Admin only: opening hours, pausing a restaurant, dish availability |
 | `/pay/plus` | The same test bank page, for the Leleka Plus subscription |
 | `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The map and the timeline follow the order live |
 
 ## Your account
 
 The heart on a restaurant card or on the restaurant page saves a favourite; the account page lists them and the orders you have placed. "Repeat order" reads the order, takes today's prices from the menu, leaves out what is no longer available, fills the cart and opens it.
+
+## The admin panel
+
+`/admin` is for the admin role only. The check happens on the server: the page asks the API who you are and answers 404 to everybody else, and every call behind it needs an admin token anyway. The board lists the newest orders and moves one on with the buttons the order's own state allows — accept, reject, start cooking, ready, give to a courier, delivered. `/admin/restaurants` pauses a restaurant or changes its hours, `/admin/restaurants/[id]` takes a dish off the menu and puts it back, and the people list comes from `GET /users`.
 
 ## Reviews
 
