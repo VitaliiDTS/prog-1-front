@@ -50,6 +50,8 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 
 The heart on a restaurant card or on the restaurant page saves a favourite; the account page lists them and the orders you have placed. "Repeat order" reads the order, takes today's prices from the menu, leaves out what is no longer available, fills the cart and opens it.
 
+The design notes for the whole project — use cases, architecture, the GoF patterns, the diagrams and the screenshots — live in the API repository, in [docs/](https://github.com/VitaliiDTS/prog-1/tree/main/docs).
+
 ## The admin panel
 
 `/admin` is for the admin role only. The check happens on the server: the page asks the API who you are and answers 404 to everybody else, and every call behind it needs an admin token anyway. The board lists the newest orders and moves one on with the buttons the order's own state allows — accept, reject, start cooking, ready, give to a courier, delivered. `/admin/restaurants` pauses a restaurant or changes its hours, `/admin/restaurants/[id]` takes a dish off the menu and puts it back, and the people list comes from `GET /users`.
