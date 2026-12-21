@@ -34,6 +34,14 @@ export default async function AccountPage() {
             Profile
           </h2>
           <ProfileForm user={user} />
+          {user.role === "admin" && (
+            <Link
+              href="/admin"
+              className="flex min-h-12 items-center justify-center rounded-2xl border border-edge bg-white px-5 font-semibold hover:bg-sand"
+            >
+              Open the admin panel
+            </Link>
+          )}
           {loyalty !== null && (
             <Link
               href="/account/loyalty"

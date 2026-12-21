@@ -31,6 +31,14 @@ export function AccountMenu({ user }: AccountMenuProps) {
 
   return (
     <div className="flex items-center gap-2.5">
+      {user.role === "admin" && (
+        <Link
+          href="/admin"
+          className="hidden min-h-12 items-center rounded-2xl border border-edge px-4 text-[15px] font-semibold hover:bg-sand sm:flex"
+        >
+          Admin
+        </Link>
+      )}
       <Link
         href="/account"
         className="flex flex-col leading-tight hover:text-accent-strong"
