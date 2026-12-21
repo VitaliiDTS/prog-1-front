@@ -253,8 +253,9 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
           </p>
         )}
         <SubmitButton
-          pending={pending || blocked}
+          pending={pending}
           pendingLabel="Placing the order…"
+          disabled={blocked}
         >
           {`Place the order · ${formatPrice(chosen?.total ?? String(subtotal))}`}
         </SubmitButton>
