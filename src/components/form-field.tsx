@@ -1,4 +1,4 @@
-import type { HTMLInputTypeAttribute } from "react";
+import type { HTMLInputTypeAttribute, ReactNode } from "react";
 
 interface FormFieldProps {
   label: string;
@@ -7,9 +7,13 @@ interface FormFieldProps {
   autoComplete?: string;
   defaultValue?: string;
   error?: string;
-  hint?: string;
+  hint?: ReactNode;
   optional?: boolean;
   maxLength?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  rows?: number;
 }
 
 export function FormField({
@@ -22,10 +26,26 @@ export function FormField({
   hint,
   optional,
   maxLength,
+  min,
+  max,
+  step,
+  rows,
 }: FormFieldProps) {
   const hintId = hint === undefined ? undefined : `${name}-hint`;
   const errorId = error === undefined ? undefined : `${name}-error`;
   const describedBy = [errorId, hintId].filter(Boolean).join(" ");
+  const shared = {
+    id: name,
+    name,
+    defaultValue,
+    maxLength,
+    required: !optional,
+    "aria-invalid": error === undefined ? undefined : true,
+    "aria-describedby": describedBy === "" ? undefined : describedBy,
+  };
+  const look = `min-h-12 rounded-2xl border bg-white px-4 text-base ${
+    error === undefined ? "border-edge" : "border-accent-strong"
+  }`;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -35,20 +55,19 @@ export function FormField({
           <span className="ml-1.5 font-normal text-muted">optional</span>
         )}
       </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        defaultValue={defaultValue}
-        maxLength={maxLength}
-        required={!optional}
-        aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={describedBy === "" ? undefined : describedBy}
-        className={`min-h-12 rounded-2xl border bg-white px-4 text-base ${
-          error === undefined ? "border-edge" : "border-accent-strong"
-        }`}
-      />
+      {rows === undefined ? (
+        <input
+          {...shared}
+          type={type}
+          autoComplete={autoComplete}
+          min={min}
+          max={max}
+          step={step}
+          className={look}
+        />
+      ) : (
+        <textarea {...shared} rows={rows} className={`${look} py-3`} />
+      )}
       {error !== undefined && (
         <p id={errorId} className="text-sm font-medium text-accent-strong">
           {error}

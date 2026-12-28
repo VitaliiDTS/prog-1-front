@@ -36,6 +36,14 @@
   }
 }
 
+@utility select-field {
+  @apply min-h-12 w-full appearance-none rounded-2xl border border-edge bg-white pr-11 pl-4 text-base font-normal;
+
+  background-image: url("/chevron.svg");
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+}
+
 @layer base {
   :root {
     color-scheme: light;
