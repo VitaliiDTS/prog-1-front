@@ -1,6 +1,8 @@
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import { currentAddress } from "./address";
-import { fetchApi } from "./api";
+import { ApiError, fetchApi } from "./api";
+import { isUuid } from "./ids";
 import type { Cuisine, RestaurantDetail, RestaurantSummary } from "./types";
 
 export interface RestaurantFilters {
@@ -52,3 +54,15 @@ export const getRestaurant = cache(
       query: await deliveryPoint(),
     }),
 );
+
+export async function loadRestaurant(id: string): Promise<RestaurantDetail> {
+  if (!isUuid(id)) {
+    notFound();
+  }
+  return getRestaurant(id).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) {
+      notFound();
+    }
+    throw error;
+  });
+}

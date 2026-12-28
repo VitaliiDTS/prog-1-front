@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CartBar } from "@/components/cart-bar";
 import { FavoriteHeart } from "@/components/favorite-heart";
 import { FoodArt } from "@/components/food-art";
@@ -9,7 +8,6 @@ import { PriceLevel } from "@/components/price-level";
 import { ReviewList } from "@/components/review-list";
 import { Stars } from "@/components/stars";
 import { StorkMessage } from "@/components/stork-message";
-import { ApiError } from "@/lib/api";
 import {
   artTint,
   cuisineArt,
@@ -18,24 +16,11 @@ import {
   type FoodArt as Art,
 } from "@/lib/artwork";
 import { currentAddress } from "@/lib/address";
-import { getRestaurant } from "@/lib/catalog";
+import { loadRestaurant } from "@/lib/catalog";
 import { getFavoriteIds } from "@/lib/favorites";
 import { formatDistance, formatPrice } from "@/lib/format";
-import { isUuid } from "@/lib/ids";
 import { getRestaurantReviews } from "@/lib/reviews";
 import type { Rating, RestaurantDetail } from "@/lib/types";
-
-async function loadRestaurant(id: string): Promise<RestaurantDetail> {
-  if (!isUuid(id)) {
-    notFound();
-  }
-  return getRestaurant(id).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 404) {
-      notFound();
-    }
-    throw error;
-  });
-}
 
 export async function generateMetadata({
   params,
