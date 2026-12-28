@@ -38,13 +38,13 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/sign-in`, `/sign-up` | Sign in and sign up. Both keep a safe `next` path and send you back to where you were |
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
-| `/pay/[id]` | The Leleka Test Bank page: approve or decline the payment. No card numbers are ever asked for |
+| `/pay/return/[id]`, `/pay/return/plus` | Where the bank sends the customer back to. Asks the API to check the payment and goes on to the order or to the loyalty page |
+| `/test-bank/[ref]` | The Leleka Test Bank page, used when the API has no monobank token: approve or decline the payment. No card numbers are ever asked for |
 | `/account` | Profile (name and phone), points, favourite restaurants and every order you have placed, with "Repeat order" |
 | `/account/loyalty` | Points, the regular-customer status, Leleka Plus and the points history |
 | `/admin` | Admin only: the orders board and the people list |
 | `/admin/restaurants`, `/admin/restaurants/[id]` | Admin only: opening hours, pausing a restaurant, dish availability |
-| `/pay/plus` | The same test bank page, for the Leleka Plus subscription |
-| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; cancel it while the state allows. The map and the timeline follow the order live |
+| `/orders/[id]` | One order: how far it has got, what is in it and what it costs; pay for it or cancel it while the state allows. The map and the timeline follow the order live |
 
 ## Your account
 
@@ -62,7 +62,15 @@ A delivered order can be reviewed once, from its own page: 1–5 stars and a few
 
 ## Points and Leleka Plus
 
-A delivered order gives 1 point for every 10 UAH of food, and a point is worth 1 UAH. The checkout shows a checkbox once there is something to spend; the server decides how many points actually fit on the order (at most 30% of it) and sends every price change back as a named line, so the summary can say "Regular customer −5%", "Leleka Plus delivery" or "78 points". Leleka Plus is bought on the same test bank page as an order.
+A delivered order gives 1 point for every 10 UAH of food, and a point is worth 1 UAH. The checkout shows a checkbox once there is something to spend; the server decides how many points actually fit on the order (at most 30% of it) and sends every price change back as a named line, so the summary can say "Regular customer −5%", "Leleka Plus delivery" or "78 points". Leleka Plus is paid for in the same way as an order.
+
+## Paying by card
+
+The checkout and the Leleka Plus button ask the API for a payment and send the browser to the page of the bank, so a card number is never typed on this site. Which bank it is depends on the API: monobank in test mode, or the built-in test bank; the [API README](https://github.com/VitaliiDTS/prog-1#card-payments) tells how to choose.
+
+The bank sends the customer back to `/pay/return/...`. That address carries no result: the page asks the API, the API asks the bank, and the order page shows the answer. An order that is not paid for yet has a "Pay" button that opens the same payment again.
+
+The API sends people back to its `WEB_ORIGIN`, so keep the web app on the address written there, `http://localhost:3000` by default.
 
 ## The delivery address
 
