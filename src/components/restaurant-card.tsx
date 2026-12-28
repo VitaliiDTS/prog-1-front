@@ -40,7 +40,9 @@ export function RestaurantCard({ restaurant, favorite }: RestaurantCardProps) {
           )}
           {!isOpen && (
             <span className="absolute bottom-3 left-3 rounded-full bg-ink px-2.5 py-1 text-[13px] font-semibold text-white">
-              Opens at {restaurant.opensAt}
+              {restaurant.acceptingOrders
+                ? `Opens at ${restaurant.opensAt}`
+                : "Not taking orders"}
             </span>
           )}
         </div>

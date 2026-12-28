@@ -41,6 +41,9 @@ export default async function RestaurantPage({
   const favorite = favorites === null ? undefined : favorites.includes(id);
   const art = restaurantArt(restaurant.cuisines);
   const [left, right] = sideArt(restaurant, art);
+  const menu = restaurant.menu.filter(
+    (section) => section.components.length > 0,
+  );
 
   return (
     <main className="page-container flex flex-1 flex-col gap-7 pt-6 pb-18">
@@ -103,18 +106,18 @@ export default async function RestaurantPage({
         </div>
       </section>
 
-      {restaurant.menu.length === 0 ? (
+      {menu.length === 0 ? (
         <StorkMessage pose="look" title="This menu is empty for now">
           <p>The restaurant hasn’t added any dishes yet.</p>
         </StorkMessage>
       ) : (
         <>
-          {restaurant.menu.length > 1 && (
+          {menu.length > 1 && (
             <nav
               aria-label="Menu sections"
               className="sticky top-0 z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-linen px-1 pt-1 pb-2.5 lg:top-[77px]"
             >
-              {restaurant.menu.map((section) => (
+              {menu.map((section) => (
                 <a
                   key={section.id}
                   href={`#section-${section.id}`}
@@ -125,7 +128,7 @@ export default async function RestaurantPage({
               ))}
             </nav>
           )}
-          {restaurant.menu.map((section) => (
+          {menu.map((section) => (
             <section
               key={section.id}
               id={`section-${section.id}`}
@@ -243,7 +246,9 @@ function OpenStatus({ restaurant }: RestaurantProps) {
   }
   return (
     <span className="rounded-full bg-blush px-2.5 py-1 text-[13px] font-semibold text-accent-strong">
-      Closed · opens at {restaurant.opensAt}
+      {restaurant.acceptingOrders
+        ? `Closed · opens at ${restaurant.opensAt}`
+        : "Not taking orders right now"}
     </span>
   );
 }
