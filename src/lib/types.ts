@@ -261,10 +261,15 @@ export interface Loyalty {
   history: LoyaltyEntry[];
 }
 
-export interface PlusPurchase {
-  bought: boolean;
-  message: string;
-  plusUntil: string | null;
+export interface PaymentPage {
+  url: string | null;
+}
+
+export interface TestBankPayment {
+  purpose: string;
+  amount: string;
+  open: boolean;
+  returnUrl: string;
 }
 
 export interface Review {

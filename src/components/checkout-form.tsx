@@ -44,11 +44,11 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
       return;
     }
     clear();
-    router.replace(
-      state.needsPayment === true
-        ? `/pay/${state.orderId}`
-        : `/orders/${state.orderId}`,
-    );
+    if (state.payUrl !== undefined) {
+      window.location.assign(state.payUrl);
+      return;
+    }
+    router.replace(`/orders/${state.orderId}`);
   }, [state, clear, router]);
 
   if (!ready || (cart !== null && loading)) {
@@ -202,7 +202,7 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
               {
                 value: "CARD_ONLINE",
                 label: "Card online",
-                note: "You confirm the payment on the test bank page",
+                note: "You pay on the page of the bank",
               },
               {
                 value: "CASH",

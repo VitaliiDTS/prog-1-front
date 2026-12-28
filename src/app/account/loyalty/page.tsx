@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PayButton } from "@/components/pay-button";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { getLoyalty } from "@/lib/loyalty";
+import { payForPlus } from "@/lib/payment-actions";
 import { requireUser } from "@/lib/session";
 import type { Loyalty } from "@/lib/types";
 
@@ -75,12 +77,9 @@ export default async function LoyaltyPage() {
                 Standard delivery is free until{" "}
                 {formatDateTime(loyalty.plusUntil ?? "")}.
               </p>
-              <Link
-                href="/pay/plus"
-                className="mt-auto flex min-h-12 items-center self-start rounded-2xl border border-edge px-5 font-semibold hover:bg-sand"
-              >
+              <PayButton action={payForPlus} look="quiet">
                 Add another {loyalty.plusDays} days
-              </Link>
+              </PayButton>
             </>
           ) : (
             <>
@@ -89,12 +88,9 @@ export default async function LoyaltyPage() {
                 free standard delivery. Express orders still pay their
                 surcharge.
               </p>
-              <Link
-                href="/pay/plus"
-                className="mt-auto flex min-h-12 items-center self-start rounded-2xl bg-accent px-5 font-semibold text-white hover:brightness-110"
-              >
+              <PayButton action={payForPlus} look="accent">
                 Get Leleka Plus
-              </Link>
+              </PayButton>
             </>
           )}
         </section>

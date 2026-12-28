@@ -1,7 +1,7 @@
 export interface PlaceOrderState {
   attempt: number;
   orderId?: string;
-  needsPayment?: boolean;
+  payUrl?: string;
   message?: string;
 }
 

@@ -12,6 +12,7 @@ import type {
   DeliveryType,
   Order,
   PaymentMethod,
+  PaymentPage,
   PlacedOrder,
 } from "./types";
 
@@ -41,6 +42,21 @@ async function addressOf(detail: string) {
 
 function reason(error: unknown): string {
   return error instanceof ApiError ? error.message : UNREACHABLE;
+}
+
+async function bankPageOf(
+  orderId: string,
+  token: string,
+): Promise<string | undefined> {
+  try {
+    const page = await fetchApi<PaymentPage>(`/orders/${orderId}/payment`, {
+      method: "POST",
+      token,
+    });
+    return page.url ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function quoteCart(
@@ -117,31 +133,12 @@ export async function placeOrder(
     return {
       attempt,
       orderId: placed.order.id,
-      needsPayment: placed.order.needsPayment,
+      payUrl: placed.order.needsPayment
+        ? await bankPageOf(placed.order.id, token)
+        : undefined,
     };
   } catch (error) {
     return { attempt, message: reason(error) };
-  }
-}
-
-export async function confirmPayment(
-  orderId: string,
-  approved: boolean,
-): Promise<{ order: Order | null; message?: string }> {
-  const token = await sessionToken();
-  if (token === undefined) {
-    return { order: null, message: "Sign in to confirm the payment." };
-  }
-  try {
-    const order = await fetchApi<Order>(`/orders/${orderId}/payment`, {
-      method: "POST",
-      token,
-      body: { approved },
-    });
-    revalidatePath(`/orders/${orderId}`);
-    return { order };
-  } catch (error) {
-    return { order: null, message: reason(error) };
   }
 }
 

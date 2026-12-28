@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { cartCount } from "@/lib/cart";
 
-const HIDDEN_ON = ["/cart", "/checkout", "/sign-in", "/sign-up", "/pay"];
+const HIDDEN_ON = ["/cart", "/checkout", "/sign-in", "/sign-up", "/test-bank"];
 
 export function CartButton() {
   const pathname = usePathname();

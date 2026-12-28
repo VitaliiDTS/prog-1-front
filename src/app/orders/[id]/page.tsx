@@ -6,6 +6,7 @@ import { DeliveryMap } from "@/components/delivery-map";
 import { OrderStatusWatcher } from "@/components/order-status-watcher";
 import { OrderSummary } from "@/components/order-summary";
 import { OrderTimeline } from "@/components/order-timeline";
+import { PayButton } from "@/components/pay-button";
 import { ReviewForm } from "@/components/review-form";
 import { Stars } from "@/components/stars";
 import { StorkMessage } from "@/components/stork-message";
@@ -15,6 +16,7 @@ import { formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import { isClosed, STATUS_LABELS } from "@/lib/order-status";
 import { getOrder } from "@/lib/orders";
+import { payForOrder } from "@/lib/payment-actions";
 import { getOrderReview } from "@/lib/reviews";
 import { requireUser } from "@/lib/session";
 import type { Order } from "@/lib/types";
@@ -33,7 +35,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   }
   const closed = order.status === "CANCELLED" || order.status === "REJECTED";
   const plan =
-    closed || order.address === null ? null : await getDeliveryPlan(order.id);
+    closed || order.needsPayment || order.address === null
+      ? null
+      : await getDeliveryPlan(order.id);
   const delivered = order.status === "DELIVERED";
   const review = delivered ? await getOrderReview(order.id) : null;
 
@@ -61,7 +65,24 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
       )}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_21rem] lg:items-start">
-        {!closed && (
+        {order.needsPayment && (
+          <section className="flex flex-col gap-4 rounded-[24px] bg-white px-5 py-5 shadow-flat sm:px-6">
+            <h2 className="font-display text-xl font-medium tracking-tight">
+              Payment
+            </h2>
+            <p className="text-muted text-pretty">
+              The bank has not confirmed the payment yet. If the card was
+              declined, try again or take another one. An unpaid order is
+              cancelled after 15 minutes.
+            </p>
+            <PayButton action={payForOrder.bind(null, order.id)} look="wide">
+              Pay {formatPrice(order.total)}
+            </PayButton>
+            {order.canCancel && <CancelOrderButton orderId={order.id} />}
+          </section>
+        )}
+
+        {!closed && !order.needsPayment && (
           <section className="flex flex-col gap-4 rounded-[24px] bg-white px-5 py-5 shadow-flat sm:px-6">
             <h2 className="font-display text-xl font-medium tracking-tight">
               Where it is
@@ -70,14 +91,6 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               <DeliveryMap plan={plan} live={order.status === "DELIVERING"} />
             )}
             <OrderTimeline order={order} />
-            {order.needsPayment && (
-              <Link
-                href={`/pay/${order.id}`}
-                className="flex min-h-12 items-center justify-center rounded-2xl bg-accent px-5 font-semibold text-white hover:brightness-110"
-              >
-                Pay for the order
-              </Link>
-            )}
             {order.canCancel && <CancelOrderButton orderId={order.id} />}
           </section>
         )}
@@ -181,7 +194,23 @@ function refundNote(order: Order): string {
     : "The card was never charged.";
 }
 
+function arrivalTitle(order: Order): string {
+  const pickup = order.deliveryType === "PICKUP";
+  if (order.needsPayment) {
+    return "Pay to send it to the kitchen";
+  }
+  if (isClosed(order.status)) {
+    return pickup ? "Picked up. Enjoy it!" : "Delivered. Enjoy it!";
+  }
+  return pickup
+    ? `Ready in about ${order.etaMinutes} minutes`
+    : `Arriving in about ${order.etaMinutes} minutes`;
+}
+
 function whereLine(order: Order): string {
+  if (order.needsPayment) {
+    return `${order.restaurantName} starts cooking right after that.`;
+  }
   if (order.deliveryType === "PICKUP") {
     return isClosed(order.status)
       ? `You collected it at ${order.restaurantName}.`
@@ -201,13 +230,7 @@ function Arrival({ order }: { order: Order }) {
           {STATUS_LABELS[order.status]}
         </p>
         <h1 className="font-display text-[clamp(1.5rem,4vw,2rem)] leading-tight font-bold tracking-[-0.035em] text-balance">
-          {isClosed(order.status)
-            ? order.deliveryType === "PICKUP"
-              ? "Picked up. Enjoy it!"
-              : "Delivered. Enjoy it!"
-            : order.deliveryType === "PICKUP"
-              ? `Ready in about ${order.etaMinutes} minutes`
-              : `Arriving in about ${order.etaMinutes} minutes`}
+          {arrivalTitle(order)}
         </h1>
         <p className="text-[15px] text-[#c9d0df]">{whereLine(order)}</p>
       </div>
