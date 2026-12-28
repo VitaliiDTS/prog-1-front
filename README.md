@@ -43,7 +43,8 @@ Open <http://localhost:3000>. The status line at the bottom of the page says "AP
 | `/account` | Profile (name and phone), points, favourite restaurants and every order you have placed, with "Repeat order" |
 | `/account/loyalty` | Points, the regular-customer status, Leleka Plus and the points history |
 | `/admin` | Admin only: the orders board and the people list |
-| `/admin/restaurants`, `/admin/restaurants/[id]` | Admin only: opening hours, pausing a restaurant, dish availability |
+| `/admin/restaurants`, `/admin/restaurants/new` | Admin only: the list with opening hours and pausing, the form for a new restaurant |
+| `/admin/restaurants/[id]`, `/admin/restaurants/[id]/edit` | Admin only: the menu with its sections, dishes and combo meals, the details of a restaurant |
 | `/orders/[id]` | One order: how far it has got, what is in it and what it costs; pay for it or cancel it while the state allows. The map and the timeline follow the order live |
 
 ## Your account
@@ -54,7 +55,9 @@ The design notes for the whole project — use cases, architecture, the GoF patt
 
 ## The admin panel
 
-`/admin` is for the admin role only. The check happens on the server: the page asks the API who you are and answers 404 to everybody else, and every call behind it needs an admin token anyway. The board lists the newest orders and moves one on with the buttons the order's own state allows — accept, reject, start cooking, ready, give to a courier, delivered. `/admin/restaurants` pauses a restaurant or changes its hours, `/admin/restaurants/[id]` takes a dish off the menu and puts it back, and the people list comes from `GET /users`.
+`/admin` is for the admin role only. The check happens on the server: the page asks the API who you are and answers 404 to everybody else, and every call behind it needs an admin token anyway. The board lists the newest orders and moves one on with the buttons the order's own state allows — accept, reject, start cooking, ready, give to a courier, delivered. The people list comes from `GET /users`.
+
+`/admin/restaurants` pauses a restaurant or changes its hours, and adds a new one: its address comes from the same search customers use, so it has a real point on the map. A new restaurant stays paused until the admin takes orders. `/admin/restaurants/[id]` builds the menu: sections, dishes, and combo meals whose price is counted while you pick what goes inside. A dish can be taken off the menu for a while or deleted. When something is still needed, for example a dish inside a combo, the API refuses and the form shows why.
 
 ## Reviews
 
@@ -126,5 +129,3 @@ Pages are server components that call the API on every request, so the build doe
 The brand is called Leleka (Ukrainian for stork). The palette is warm linen with deep navy and a poppy accent, headings use Unbounded and text uses Onest, both with Cyrillic. Colours, fonts and shadows are Tailwind theme tokens in `src/app/globals.css`.
 
 Restaurants, dishes, prices and weights are real, but the pictures are not photos of them: every image is an illustration drawn for this project. A restaurant gets the picture of its first cuisine, and a dish gets one by keywords in its name (`src/lib/artwork.ts`).
-
-Planned areas: account with order history, favourites and loyalty, reviews, and an admin panel.
