@@ -71,6 +71,7 @@ export interface MenuSection {
 }
 
 export interface RestaurantDetail extends RestaurantSummary {
+  deliveryRadiusKm: number;
   menu: MenuSection[];
 }
 
