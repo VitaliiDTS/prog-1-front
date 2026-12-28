@@ -5,6 +5,7 @@ import { AdminComboParts } from "@/components/admin-combo-parts";
 import { DeleteButton } from "@/components/delete-button";
 import { FormAlert } from "@/components/form-alert";
 import { FormField } from "@/components/form-field";
+import { PhotoField } from "@/components/photo-field";
 import { SubmitButton } from "@/components/submit-button";
 import { addDish, deleteDish, editDish } from "@/lib/admin-actions";
 import {
@@ -36,6 +37,7 @@ export function AdminDishForm({
   const { pending, message, errors, run } = useAdminAction(onDone);
   const combo = dish?.type === "COMBO" ? dish : undefined;
   const item = dish?.type === "ITEM" ? dish : undefined;
+  const [photo, setPhoto] = useState(dish?.photo ?? null);
   const [discount, setDiscount] = useState(combo?.discountPercent ?? 0);
   const [parts, setParts] = useState<PartDraft[]>(
     combo?.parts.map((part) => ({
@@ -56,6 +58,7 @@ export function AdminDishForm({
       sectionId: formText(form, "sectionId"),
       name: formText(form, "name"),
       description: formText(form, "description"),
+      photo,
     };
     const weight = formText(form, "weightGrams");
     const draft: DishDraft | ComboDraft =
@@ -93,6 +96,7 @@ export function AdminDishForm({
         defaultValue={dish?.description}
         error={errors.description}
       />
+      <PhotoField value={photo} error={errors.photo} onChange={setPhoto} />
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
         Section
         <select

@@ -11,12 +11,14 @@ export interface RestaurantDraft {
   avgPrepMinutes: number;
   opensAt: string;
   closesAt: string;
+  photo: string | null;
 }
 
 interface MenuEntryDraft {
   sectionId: string;
   name: string;
   description: string;
+  photo: string | null;
 }
 
 export interface DishDraft extends MenuEntryDraft {

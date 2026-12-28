@@ -6,6 +6,7 @@ import { DeleteButton } from "@/components/delete-button";
 import { FormAlert } from "@/components/form-alert";
 import { FormField } from "@/components/form-field";
 import { Modal } from "@/components/modal";
+import { PhotoField } from "@/components/photo-field";
 import { PlaceSearch } from "@/components/place-search";
 import { SubmitButton } from "@/components/submit-button";
 import { deleteRestaurant, saveRestaurant } from "@/lib/admin-actions";
@@ -35,6 +36,7 @@ export function AdminRestaurantForm({
       ? null
       : { address: restaurant.address, ...restaurant.location },
   );
+  const [photo, setPhoto] = useState(restaurant?.photo ?? null);
   const [searching, setSearching] = useState(false);
   const saving = useAdminAction(({ id }) =>
     router.push(`/admin/restaurants/${restaurant?.id ?? id}`),
@@ -62,6 +64,7 @@ export function AdminRestaurantForm({
         avgPrepMinutes: number("avgPrepMinutes"),
         opensAt: formText(form, "opensAt"),
         closesAt: formText(form, "closesAt"),
+        photo,
       }),
     );
   };
@@ -93,6 +96,7 @@ export function AdminRestaurantForm({
           defaultValue={restaurant?.description}
           error={errors.description}
         />
+        <PhotoField value={photo} error={errors.photo} onChange={setPhoto} />
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold">Address</span>
