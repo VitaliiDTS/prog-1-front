@@ -14,6 +14,9 @@ export const FOOD_ART = [
   "pasta",
   "onigiri",
   "fries",
+  "khinkali",
+  "doner",
+  "pide",
 ] as const;
 
 export type FoodArt = (typeof FOOD_ART)[number];
@@ -34,11 +37,17 @@ const TINTS: Record<FoodArt, string> = {
   pasta: "bg-sand",
   onigiri: "bg-mint",
   fries: "bg-mist",
+  khinkali: "bg-sand",
+  doner: "bg-mint",
+  pide: "bg-blush",
 };
 
 const CUISINE_ART: [cuisine: string, art: FoodArt][] = [
   ["pizza", "pizza"],
   ["sushi", "sushi"],
+  ["georgian", "khinkali"],
+  ["kebab", "doner"],
+  ["middle-eastern", "pide"],
   ["burgers", "burger"],
   ["grill", "ribs"],
   ["bakery", "croissant"],
@@ -58,24 +67,30 @@ const DISH_ART: [RegExp, FoodArt][] = [
   [/croissant/i, "croissant"],
   [/burger/i, "burger"],
   [/pizza/i, "pizza"],
+  [/khinkali|manti|gyoza/i, "khinkali"],
+  [/doner|falafel/i, "doner"],
+  [/pide|khachapuri|cheburek|kubdari/i, "pide"],
   [/roll|sushi|dragon/i, "sushi"],
-  [/bowl|salad|tom yum|miso|asian broth/i, "bowl"],
-  [/borscht|soup|broth/i, "borscht"],
-  [/ribs|steak|grill|patty|chicken|turkey|beef|mackerel|dorado/i, "ribs"],
+  [/bowl|salad|ramen|tom yum|miso|asian broth|muhammara/i, "bowl"],
+  [/borscht|soup|broth|shurpa/i, "borscht"],
+  [
+    /ribs|steak|grill|patty|chicken|turkey|beef|mackerel|dorado|odzhakhuri/i,
+    "ribs",
+  ],
   [/eggs|syrnyk|nalysnyky|pancake/i, "breakfast"],
   [/chocolate|brownie/i, "chocolate"],
   [/cake|tart|napoleon|éclair|macaron|ice cream|oreshki/i, "cake"],
-  [/uzvar|coffee|latte|\btea\b/i, "coffee"],
+  [/uzvar|coffee|latte|juice|smoothie|ayran|\btea\b/i, "coffee"],
 ];
 
 export function cuisineArt(cuisine: string): FoodArt | undefined {
-  const name = cuisine.toLowerCase();
-  return CUISINE_ART.find(([known]) => known === name)?.[1];
+  const slug = cuisineSlug(cuisine);
+  return CUISINE_ART.find(([known]) => known === slug)?.[1];
 }
 
 export function restaurantArt(cuisines: string[]): FoodArt {
-  const names = new Set(cuisines.map((cuisine) => cuisine.toLowerCase()));
-  return CUISINE_ART.find(([known]) => names.has(known))?.[1] ?? "bowl";
+  const slugs = new Set(cuisines.map(cuisineSlug));
+  return CUISINE_ART.find(([known]) => slugs.has(known))?.[1] ?? "bowl";
 }
 
 export function dishArt(name: string, fallback: FoodArt): FoodArt {
@@ -84,4 +99,8 @@ export function dishArt(name: string, fallback: FoodArt): FoodArt {
 
 export function artTint(art: FoodArt): string {
   return TINTS[art];
+}
+
+function cuisineSlug(cuisine: string): string {
+  return cuisine.toLowerCase().replaceAll(" ", "-");
 }
