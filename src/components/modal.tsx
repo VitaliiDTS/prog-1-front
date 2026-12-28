@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 
 interface ModalProps {
   open: boolean;
@@ -25,16 +25,18 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
     }
   }, [open]);
 
+  const closeOwn = (event: SyntheticEvent) => {
+    if (event.target === dialog.current) {
+      onClose();
+    }
+  };
+
   return (
     <dialog
       ref={dialog}
       aria-label={title}
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialog.current) {
-          onClose();
-        }
-      }}
+      onClose={closeOwn}
+      onClick={closeOwn}
       className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[24px] bg-white p-0 text-ink shadow-card backdrop:bg-ink/45"
     >
       {open && (
