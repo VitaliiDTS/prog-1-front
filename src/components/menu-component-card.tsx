@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { DishDialog } from "@/components/dish-dialog";
-import { FoodArt } from "@/components/food-art";
-import { artTint, dishArt, type FoodArt as Art } from "@/lib/artwork";
+import { FoodPicture } from "@/components/food-picture";
+import { dishArt, type FoodArt as Art } from "@/lib/artwork";
 import { formatPrice, formatWeight } from "@/lib/format";
 import type { MenuComponent } from "@/lib/types";
 
@@ -23,7 +23,6 @@ export function MenuComponentCard({
 }: MenuComponentCardProps) {
   const [open, setOpen] = useState(false);
   const { cart } = useCart();
-  const art = dishArt(component.name, fallbackArt);
   const discounted =
     component.type === "COMBO" && component.price !== component.fullPrice;
   const inCart =
@@ -93,10 +92,13 @@ export function MenuComponentCard({
             </p>
           )}
         </div>
-        <div
-          className={`relative flex size-26 flex-none items-center justify-center rounded-2xl ${artTint(art)}`}
-        >
-          <FoodArt art={art} size={84} />
+        <div className="relative size-26 flex-none rounded-2xl">
+          <FoodPicture
+            photo={component.photo}
+            art={dishArt(component.name, fallbackArt)}
+            artSize={84}
+            sizes="10rem"
+          />
           {component.type === "COMBO" && component.discountPercent > 0 && (
             <span className="absolute top-2 left-2 rounded-lg bg-accent px-2 py-0.5 text-xs font-bold text-white">
               −{component.discountPercent}%

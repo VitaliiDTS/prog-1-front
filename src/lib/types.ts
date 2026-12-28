@@ -30,6 +30,7 @@ export interface RestaurantSummary {
   opensAt: string;
   closesAt: string;
   location: { lat: number; lng: number };
+  photo: string | null;
   rating: Rating;
   delivery: DeliveryEstimate | null;
 }
@@ -42,6 +43,7 @@ export interface MenuItem {
   price: string;
   weightGrams: number | null;
   available: boolean;
+  photo: string | null;
 }
 
 export interface ComboPart {
@@ -59,6 +61,7 @@ export interface ComboMeal {
   discountPercent: number;
   weightGrams: number | null;
   available: boolean;
+  photo: string | null;
   parts: ComboPart[];
 }
 

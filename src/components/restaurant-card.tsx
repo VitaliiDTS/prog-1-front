@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { FavoriteHeart } from "@/components/favorite-heart";
-import { FoodArt } from "@/components/food-art";
+import { FoodPicture } from "@/components/food-picture";
 import { PriceLevel } from "@/components/price-level";
 import { Stars } from "@/components/stars";
-import { artTint, restaurantArt } from "@/lib/artwork";
+import { restaurantArt } from "@/lib/artwork";
 import { formatDistance, formatPrice } from "@/lib/format";
 import type { RestaurantSummary } from "@/lib/types";
 
@@ -13,7 +13,6 @@ interface RestaurantCardProps {
 }
 
 export function RestaurantCard({ restaurant, favorite }: RestaurantCardProps) {
-  const art = restaurantArt(restaurant.cuisines);
   const { delivery, isOpen } = restaurant;
 
   return (
@@ -22,15 +21,13 @@ export function RestaurantCard({ restaurant, favorite }: RestaurantCardProps) {
         href={`/restaurants/${restaurant.id}`}
         className="group flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-card transition-transform hover:-translate-y-0.5"
       >
-        <div
-          className={`relative flex aspect-[16/10] items-center justify-center ${
-            isOpen ? artTint(art) : "bg-dusk"
-          }`}
-        >
-          <FoodArt
-            art={art}
-            size={116}
-            className={isOpen ? undefined : "opacity-55 grayscale-60"}
+        <div className="relative aspect-[16/10]">
+          <FoodPicture
+            photo={restaurant.photo}
+            art={restaurantArt(restaurant.cuisines)}
+            artSize={116}
+            sizes="(min-width: 640px) 25rem, 100vw"
+            dimmed={!isOpen}
           />
           {isOpen && delivery?.available && (
             <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold">

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { FoodArt } from "@/components/food-art";
+import { FoodPicture } from "@/components/food-picture";
 import { Modal } from "@/components/modal";
 import { QuantityStepper } from "@/components/quantity-stepper";
 import { useCart } from "@/components/cart-provider";
-import { artTint, dishArt, type FoodArt as Art } from "@/lib/artwork";
+import { dishArt, type FoodArt as Art } from "@/lib/artwork";
 import { MAX_NOTE_LENGTH } from "@/lib/cart";
 import { formatPrice, formatWeight } from "@/lib/format";
+import { isPhoto } from "@/lib/photos";
 import type { MenuComponent } from "@/lib/types";
 
 interface DishDialogProps {
@@ -30,7 +31,6 @@ export function DishDialog({
   const { add } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
-  const art = dishArt(component.name, fallbackArt);
   const total = Number(component.price) * quantity;
 
   const addToOrder = () => {
@@ -53,9 +53,14 @@ export function DishDialog({
   return (
     <Modal open={open} title={component.name} onClose={onClose}>
       <div
-        className={`flex h-44 items-center justify-center rounded-t-[24px] ${artTint(art)}`}
+        className={`relative rounded-t-[24px] ${isPhoto(component.photo) ? "h-64" : "h-44"}`}
       >
-        <FoodArt art={art} size={130} />
+        <FoodPicture
+          photo={component.photo}
+          art={dishArt(component.name, fallbackArt)}
+          artSize={130}
+          sizes="32rem"
+        />
       </div>
       <div className="flex flex-col gap-4 px-6 py-5">
         <div className="flex flex-col gap-1.5">

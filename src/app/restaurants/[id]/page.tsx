@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CartBar } from "@/components/cart-bar";
 import { FavoriteHeart } from "@/components/favorite-heart";
 import { FoodArt } from "@/components/food-art";
+import { FoodPicture } from "@/components/food-picture";
 import { MenuComponentCard } from "@/components/menu-component-card";
 import { PriceLevel } from "@/components/price-level";
 import { ReviewList } from "@/components/review-list";
@@ -19,6 +20,7 @@ import { currentAddress } from "@/lib/address";
 import { loadRestaurant } from "@/lib/catalog";
 import { getFavoriteIds } from "@/lib/favorites";
 import { formatDistance, formatPrice } from "@/lib/format";
+import { isPhoto } from "@/lib/photos";
 import { getRestaurantReviews } from "@/lib/reviews";
 import type { Rating, RestaurantDetail } from "@/lib/types";
 
@@ -62,13 +64,29 @@ export default async function RestaurantPage({
       </nav>
 
       <section className="overflow-hidden rounded-[28px] bg-white shadow-flat">
-        <div
-          className={`flex h-50 items-end justify-center overflow-hidden ${artTint(art)}`}
-        >
-          <FoodArt art={left} size={150} className="-mb-2 hidden sm:block" />
-          <FoodArt art={art} size={210} className="-mb-6" priority />
-          <FoodArt art={right} size={140} className="-mb-1.5 hidden sm:block" />
-        </div>
+        {isPhoto(restaurant.photo) ? (
+          <div className="relative h-50 sm:h-72">
+            <FoodPicture
+              photo={restaurant.photo}
+              art={art}
+              artSize={210}
+              sizes="(min-width: 80rem) 76rem, 100vw"
+              priority
+            />
+          </div>
+        ) : (
+          <div
+            className={`flex h-50 items-end justify-center overflow-hidden ${artTint(art)}`}
+          >
+            <FoodArt art={left} size={150} className="-mb-2 hidden sm:block" />
+            <FoodArt art={art} size={210} className="-mb-6" priority />
+            <FoodArt
+              art={right}
+              size={140}
+              className="-mb-1.5 hidden sm:block"
+            />
+          </div>
+        )}
         <div className="flex flex-wrap items-start justify-between gap-6 px-6 pt-6 pb-6.5 sm:px-7">
           <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-2">
             <div className="flex items-start gap-3">
@@ -174,7 +192,11 @@ export default async function RestaurantPage({
           </section>
           <p className="text-[13px] text-muted">
             Dishes, prices and weights come from the restaurant’s public menus
-            and are used for this course project only.
+            and are used for this course project only. The photos show similar
+            food, not the dishes of this restaurant.{" "}
+            <Link href="/photos" className="underline hover:text-accent-strong">
+              Who took them
+            </Link>
           </p>
           <CartBar
             restaurantId={restaurant.id}
