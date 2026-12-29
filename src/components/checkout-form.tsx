@@ -9,7 +9,12 @@ import { FormAlert } from "@/components/form-alert";
 import { OrderSummary } from "@/components/order-summary";
 import { StorkMessage } from "@/components/stork-message";
 import { SubmitButton } from "@/components/submit-button";
-import { cartSubtotal, DELIVERY_LABELS, DELIVERY_NOTES } from "@/lib/cart";
+import {
+  cartSubtotal,
+  cashLabel,
+  DELIVERY_LABELS,
+  DELIVERY_NOTES,
+} from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { placeOrder } from "@/lib/order-actions";
 import { emptyPlaceOrderState } from "@/lib/order-state";
@@ -207,8 +212,11 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
               },
               {
                 value: "CASH",
-                label: "Cash on delivery",
-                note: "Pay the courier when the order arrives",
+                label: cashLabel(deliveryType),
+                note:
+                  deliveryType === "PICKUP"
+                    ? "Pay when you collect the order"
+                    : "Pay the courier when the order arrives",
               },
             ]}
           />

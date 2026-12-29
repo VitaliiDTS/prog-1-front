@@ -29,6 +29,10 @@ export const DELIVERY_NOTES: Record<DeliveryType, string> = {
   PICKUP: "Ready at the restaurant, nothing to pay for delivery",
 };
 
+export function cashLabel(deliveryType: DeliveryType): string {
+  return deliveryType === "PICKUP" ? "Cash at pickup" : "Cash on delivery";
+}
+
 export function cartCount(cart: Cart | null): number {
   return cart === null
     ? 0

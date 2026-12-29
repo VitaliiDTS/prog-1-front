@@ -11,7 +11,7 @@ import { PayButton } from "@/components/pay-button";
 import { ReviewForm } from "@/components/review-form";
 import { Stars } from "@/components/stars";
 import { StorkMessage } from "@/components/stork-message";
-import { DELIVERY_LABELS } from "@/lib/cart";
+import { cashLabel, DELIVERY_LABELS } from "@/lib/cart";
 import { getDeliveryPlan } from "@/lib/delivery";
 import { formatPrice } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
@@ -169,7 +169,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               label="Payment"
               value={
                 order.paymentMethod === "CASH"
-                  ? "Cash on delivery"
+                  ? cashLabel(order.deliveryType)
                   : "Card online"
               }
             />
