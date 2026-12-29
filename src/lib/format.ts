@@ -49,6 +49,17 @@ export function formatTime(iso: string): string {
   return clockTime.format(new Date(iso));
 }
 
+const calendarDay = new Intl.DateTimeFormat("en-GB", {
+  timeZone: SERVICE_TIME_ZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+export function formatDate(iso: string): string {
+  return calendarDay.format(new Date(iso));
+}
+
 const dayAndTime = new Intl.DateTimeFormat("en-GB", {
   timeZone: SERVICE_TIME_ZONE,
   day: "numeric",

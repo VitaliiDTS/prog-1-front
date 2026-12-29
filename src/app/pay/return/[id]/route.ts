@@ -23,7 +23,7 @@ export async function GET(
   const { id } = await params;
   if (id === "plus") {
     await askTheBank("/loyalty/plus/check");
-    redirect("/account/loyalty");
+    redirect("/account");
   }
   if (!isUuid(id)) {
     redirect("/");

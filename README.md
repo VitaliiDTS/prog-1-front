@@ -38,10 +38,9 @@ Open <http://localhost:3000>. If the page says "We can’t reach the restaurants
 | `/sign-in`, `/sign-up` | Sign in and sign up. Both keep a safe `next` path and send you back to where you were |
 | `/cart` | The dishes you picked, quantity steppers, the delivery fee and the minimum order |
 | `/checkout` | Where to, when, contact, payment and the order summary. Needs a signed-in customer |
-| `/pay/return/[id]`, `/pay/return/plus` | Where the bank sends the customer back to. Asks the API to check the payment and goes on to the order or to the loyalty page |
+| `/pay/return/[id]`, `/pay/return/plus` | Where the bank sends the customer back to. Asks the API to check the payment and goes on to the order or to the account |
 | `/test-bank/[ref]` | The Leleka Test Bank page, used when the API has no monobank token: approve or decline the payment. No card numbers are ever asked for |
-| `/account` | Three tiles that open the points, the regular-customer discount and Leleka Plus, then the profile (name and phone), favourite restaurants and every order you have placed, with "Repeat order" |
-| `/account/loyalty` | Points, the regular-customer status, Leleka Plus and the points history |
+| `/account` | Points with their history, the way to the regular-customer discount, the Leleka Plus card, the profile (name and phone), favourite restaurants and every order you have placed, with "Repeat order" |
 | `/admin` | Admin only: the orders board and the people list |
 | `/admin/restaurants`, `/admin/restaurants/new` | Admin only: the list with opening hours and pausing, the form for a new restaurant |
 | `/admin/restaurants/[id]`, `/admin/restaurants/[id]/edit` | Admin only: the menu with its sections, dishes and combo meals, the details of a restaurant |

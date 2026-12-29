@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LoyaltyTiles } from "@/components/loyalty-tiles";
+import { LoyaltyPanel } from "@/components/loyalty-panel";
 import { ProfileForm } from "@/components/profile-form";
 import { RepeatOrderButton } from "@/components/repeat-order-button";
 import { RestaurantCard } from "@/components/restaurant-card";
@@ -29,7 +29,9 @@ export default async function AccountPage() {
         Your account
       </h1>
 
-      {loyalty !== null && <LoyaltyTiles loyalty={loyalty} />}
+      {loyalty !== null && (
+        <LoyaltyPanel loyalty={loyalty} holder={user.name} />
+      )}
 
       <div className="flex flex-wrap items-start gap-7">
         <section className="flex min-w-0 flex-[1_1_20rem] flex-col gap-3.5">

@@ -4,7 +4,7 @@ import { useActionState, type ReactNode } from "react";
 import { FormAlert } from "@/components/form-alert";
 import type { PayState } from "@/lib/payment-actions";
 
-type Look = "wide" | "accent" | "quiet";
+type Look = "wide" | "accent" | "light";
 
 interface PayButtonProps {
   action: () => Promise<PayState>;
@@ -17,7 +17,7 @@ const NOTHING_YET: PayState = {};
 const LOOKS: Record<Look, string> = {
   wide: "bg-accent text-white hover:brightness-110",
   accent: "self-start bg-accent text-white hover:brightness-110",
-  quiet: "self-start border border-edge hover:bg-sand",
+  light: "self-start bg-white text-ink hover:bg-sand",
 };
 
 export function PayButton({ action, look, children }: PayButtonProps) {

@@ -44,7 +44,7 @@ export async function payForOrder(orderId: string): Promise<PayState> {
 }
 
 export async function payForPlus(): Promise<PayState> {
-  return openBankPage("/loyalty/plus", "/account/loyalty");
+  return openBankPage("/loyalty/plus", "/account");
 }
 
 export async function decideTestPayment(
