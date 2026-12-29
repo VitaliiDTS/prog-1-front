@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CancelOrderButton } from "@/components/cancel-order-button";
 import { DeliveryMap } from "@/components/delivery-map";
 import { OrderStatusWatcher } from "@/components/order-status-watcher";
+import { OrderStork } from "@/components/order-stork";
 import { OrderSummary } from "@/components/order-summary";
 import { OrderTimeline } from "@/components/order-timeline";
 import { PayButton } from "@/components/pay-button";
@@ -225,7 +226,7 @@ function whereLine(order: Order): string {
 function Arrival({ order }: { order: Order }) {
   return (
     <section className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[28px] bg-ink px-6 py-7 text-white sm:px-9">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 grow basis-64 flex-col gap-2">
         <p className="text-[15px] text-[#c9d0df]">
           {STATUS_LABELS[order.status]}
         </p>
@@ -234,6 +235,7 @@ function Arrival({ order }: { order: Order }) {
         </h1>
         <p className="text-[15px] text-[#c9d0df]">{whereLine(order)}</p>
       </div>
+      <OrderStork status={order.status} />
     </section>
   );
 }

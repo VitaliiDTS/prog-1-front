@@ -1,0 +1,45 @@
+<svg viewBox="0 -24 220 304" xmlns="http://www.w3.org/2000/svg">
+<style>@media (prefers-reduced-motion: no-preference) {
+.head { transform-origin: 74px 108px; animation: taste 2.4s ease-in-out infinite; }
+.lid { transform-origin: 172px 216px; animation: rattle .8s ease-in-out infinite; }
+.steam { opacity: 0; animation: steam 2.1s ease-out infinite; }
+.late { animation-delay: .7s; }
+.later { animation-delay: 1.4s; }
+.eye { transform-origin: 71px 40px; animation: blink 4s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes taste { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-10deg); } }
+@keyframes rattle { 0%, 60%, 100% { transform: none; } 20% { transform: translateY(-5px) rotate(-4deg); } 40% { transform: translateY(-2px) rotate(4deg); } }
+@keyframes steam { 0% { opacity: 0; transform: translateY(10px); } 35% { opacity: .8; } 100% { opacity: 0; transform: translateY(-20px); } }
+}</style>
+<ellipse cx="112" cy="266" rx="58" ry="7" fill="#14213D" opacity=".08"/>
+<path d="M104 160v100M104 260h-14M104 260h16" stroke="#E4572E" stroke-width="5" stroke-linecap="round"/>
+<path d="M124 158l14 40-26 8" fill="none" stroke="#E4572E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 128c0-26 26-44 60-44 32 0 58 18 70 44l14 10-18 2c-12 16-36 26-62 26-36 0-64-14-64-38z" fill="#FFFFFF"/>
+<path d="M92 118c24-12 62-10 88 8l24 12-22 2c-14 12-34 18-56 18 16-8 24-20 24-32-14-6-36-8-58-8z" fill="#14213D"/>
+<path d="M92 118c22-8 52-8 74 2-10 2-22 6-30 12-16-6-30-10-44-14z" fill="#FFFFFF"/>
+<path d="M66 146c18 12 52 16 80 10-14 8-30 12-46 12-16 0-28-8-34-22z" fill="#E9E2D6"/>
+<g class="head">
+<path d="M74 110C62 92 60 70 66 52" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" fill="none"/>
+<circle cx="70" cy="42" r="18" fill="#FFFFFF"/>
+<g class="eye">
+<path d="M63 36c4-4 10-4 13 0" stroke="#14213D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="71" cy="40" r="3.4" fill="#14213D"/>
+</g>
+<path d="M54 44L12 72l46-20z" fill="#E4572E"/>
+<path d="M56 50L12 72l46-16z" fill="#C93F1C"/>
+<path d="M50 14c-13-2-13-20 0-21 3-13 28-15 34-3 14-3 20 15 7 22z" fill="#FFFFFF"/>
+<path d="M51 13l39-3 2 15-39 4z" fill="#E9E2D6"/>
+<path d="M60 4l1 8M71 1l1 10M81 2v8" stroke="#E7E1D6" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<g stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none">
+<path class="steam" d="M156 192c-7-8 7-14 0-22"/>
+<path class="steam late" d="M172 190c-7-8 7-14 0-22"/>
+<path class="steam later" d="M188 192c-7-8 7-14 0-22"/>
+</g>
+<path d="M138 226h-7M206 226h7" stroke="#C93F1C" stroke-width="7" stroke-linecap="round"/>
+<path d="M140 216h64v34c0 8-6 14-14 14h-36c-8 0-14-6-14-14z" fill="#E4572E"/>
+<g class="lid">
+<path d="M137 216c2-10 14-15 35-15s33 5 35 15z" fill="#C93F1C"/>
+<circle cx="172" cy="199" r="5" fill="#FFFFFF"/>
+</g>
+</svg>

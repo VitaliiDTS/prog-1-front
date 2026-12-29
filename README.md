@@ -116,7 +116,7 @@ To put the site on a server, follow [the deploy guide](https://github.com/Vitali
 
 ```text
 public/
-├─ brand/        logo and the stork in four poses
+├─ brand/        logo and the stork in six animated poses
 ├─ food/         food illustrations, one per cuisine
 └─ photos/       food photos under free licences
 src/
@@ -130,6 +130,8 @@ Pages are server components that call the API on every request, so the build doe
 ## Design
 
 The brand is called Leleka (Ukrainian for stork). The palette is warm linen with deep navy and a poppy accent, headings use Unbounded and text uses Onest, both with Cyrillic. Colours, fonts and shadows are Tailwind theme tokens in `src/app/globals.css`.
+
+The stork moves with the order: it waits, cooks, flies and celebrates (`src/components/order-stork.tsx`). The motion is CSS inside the SVG files in `public/brand/`, so it needs no library and no JavaScript, and it stops for people who ask their system for reduced motion.
 
 Restaurants, dishes, prices and weights are real, but the photos are not of them: they show similar food. The photos come from Wikimedia Commons under free licences (public domain, CC0, CC BY and CC BY-SA), cropped to 3:2 and saved as WebP in `public/photos/`. The list of names is in `src/lib/photos.ts`, the authors and licences are in `src/lib/photo-credits.ts`, and the `/photos` page shows them to everybody. A photo keeps its own licence, whatever the licence of this code is.
 
