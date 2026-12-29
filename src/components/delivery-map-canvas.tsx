@@ -6,6 +6,8 @@ import { useEffect, useRef } from "react";
 import type { CourierPosition, DeliveryPlan } from "@/lib/types";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+const ROUTE_CREDIT =
+  'Route <a href="https://project-osrm.org" target="_blank">OSRM</a>';
 
 config.WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 
@@ -44,7 +46,10 @@ export default function DeliveryMapCanvas({
         new LngLatBounds(drawn.route[0], drawn.route[0]),
       ),
       fitBoundsOptions: { padding: 56, maxZoom: 16 },
-      attributionControl: { compact: true },
+      attributionControl: {
+        compact: true,
+        customAttribution: drawn.route.length > 2 ? ROUTE_CREDIT : undefined,
+      },
     });
     const courier = new Marker({ element: dot("courier") });
     let riding = false;
