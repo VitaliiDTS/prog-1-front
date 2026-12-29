@@ -78,7 +78,7 @@ export interface RestaurantDetail extends RestaurantSummary {
   menu: MenuSection[];
 }
 
-export type Role = "customer" | "courier" | "admin";
+export type Role = "customer" | "admin";
 
 export interface User {
   id: string;
