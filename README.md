@@ -27,7 +27,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>. The status line at the bottom of the page says "API is up" when the frontend can reach the backend.
+Open <http://localhost:3000>. If the page says "We can’t reach the restaurants right now", check that the backend is running.
 
 ## Pages
 
@@ -109,6 +109,8 @@ The cart lives in the browser's `localStorage` under `leleka_cart` and holds dis
 | `npm start` | Serves the production build |
 
 CI runs lint, typecheck and build (`.github/workflows/ci.yml`).
+
+To put the site on a server, follow [the deploy guide](https://github.com/VitaliiDTS/prog-1/blob/main/docs/deploy.md) in the API repository.
 
 ## Structure
 
