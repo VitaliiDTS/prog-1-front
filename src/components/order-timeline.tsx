@@ -8,14 +8,12 @@ interface OrderTimelineProps {
 export function OrderTimeline({ order }: OrderTimelineProps) {
   const steps = statusSteps(order.deliveryType);
   const reached = new Set(order.history.map((entry) => entry.status));
-  const current = steps.indexOf(order.status);
 
   return (
     <ol className="flex flex-col gap-3">
       {steps.map((step, index) => {
-        const done =
-          reached.has(step) && (index < current || step === "DELIVERED");
         const now = step === order.status;
+        const done = reached.has(step) && (!now || step === "DELIVERED");
         return (
           <li key={step} className="flex items-center gap-3">
             <span
