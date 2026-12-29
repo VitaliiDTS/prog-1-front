@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LoyaltyTiles } from "@/components/loyalty-tiles";
 import { ProfileForm } from "@/components/profile-form";
 import { RepeatOrderButton } from "@/components/repeat-order-button";
 import { RestaurantCard } from "@/components/restaurant-card";
@@ -28,6 +29,8 @@ export default async function AccountPage() {
         Your account
       </h1>
 
+      {loyalty !== null && <LoyaltyTiles loyalty={loyalty} />}
+
       <div className="flex flex-wrap items-start gap-7">
         <section className="flex min-w-0 flex-[1_1_20rem] flex-col gap-3.5">
           <h2 className="font-display text-xl font-medium tracking-tight">
@@ -40,26 +43,6 @@ export default async function AccountPage() {
               className="flex min-h-12 items-center justify-center rounded-2xl border border-edge bg-white px-5 font-semibold hover:bg-sand"
             >
               Open the admin panel
-            </Link>
-          )}
-          {loyalty !== null && (
-            <Link
-              href="/account/loyalty"
-              className="flex flex-col gap-1 rounded-[20px] bg-ink px-5 py-5 text-white hover:brightness-110 sm:px-6"
-            >
-              <span className="text-sm text-[#c9d0df]">
-                Points and Leleka Plus
-              </span>
-              <strong className="font-display text-2xl font-bold">
-                {loyalty.points} points
-              </strong>
-              <span className="text-[15px] text-[#c9d0df]">
-                {loyalty.plus
-                  ? "Leleka Plus · standard delivery is free"
-                  : loyalty.regular
-                    ? `Regular customer · −${loyalty.regularDiscountPercent}% on dishes`
-                    : `${loyalty.ordersUntilRegular} more delivered orders to become a regular`}
-              </span>
             </Link>
           )}
         </section>

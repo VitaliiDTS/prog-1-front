@@ -49,7 +49,10 @@ export default async function LoyaltyPage() {
           </p>
         </section>
 
-        <section className="flex min-w-0 flex-[1_1_18rem] flex-col gap-2 rounded-[20px] bg-white px-6 py-6 shadow-flat">
+        <section
+          id="regular"
+          className="flex min-w-0 flex-[1_1_18rem] scroll-mt-28 flex-col gap-2 rounded-[20px] bg-white px-6 py-6 shadow-flat"
+        >
           <h2 className="font-display text-xl font-medium tracking-tight">
             Regular customer
           </h2>
@@ -67,7 +70,10 @@ export default async function LoyaltyPage() {
           </p>
         </section>
 
-        <section className="flex min-w-0 flex-[1_1_18rem] flex-col gap-2 rounded-[20px] bg-white px-6 py-6 shadow-flat">
+        <section
+          id="plus"
+          className="flex min-w-0 flex-[1_1_18rem] scroll-mt-28 flex-col gap-2 rounded-[20px] bg-white px-6 py-6 shadow-flat"
+        >
           <h2 className="font-display text-xl font-medium tracking-tight">
             Leleka Plus
           </h2>
@@ -96,7 +102,7 @@ export default async function LoyaltyPage() {
         </section>
       </div>
 
-      <section className="flex flex-col gap-3.5">
+      <section id="history" className="flex scroll-mt-28 flex-col gap-3.5">
         <h2 className="font-display text-xl font-medium tracking-tight">
           Points history
         </h2>
