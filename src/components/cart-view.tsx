@@ -113,6 +113,10 @@ export function CartView() {
               value: standard?.deliveryFee ?? "0",
             },
             { label: "Service fee", value: standard?.serviceFee ?? "0" },
+            ...(standard?.adjustments ?? []).map((adjustment) => ({
+              label: adjustment.label,
+              value: `-${adjustment.amount}`,
+            })),
           ]}
           total={standard?.total ?? String(subtotal)}
         />
