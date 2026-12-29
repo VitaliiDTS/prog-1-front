@@ -7,6 +7,8 @@ Course project for "Software Documentation and Design Patterns" at Lviv Polytech
 | [prog-1](https://github.com/VitaliiDTS/prog-1) | NestJS REST API, database and the full setup guide |
 | **prog-1-front** (this one) | Next.js web app |
 
+The live site: <https://web-production-c02e4af5.up.railway.app>. It runs on a Railway trial, so it may be switched off later.
+
 ## Tech stack
 
 - Next.js 16.5 (App Router, Turbopack), React 19, TypeScript
@@ -45,6 +47,7 @@ Open <http://localhost:3000>. If the page says "We can’t reach the restaurants
 | `/admin/restaurants`, `/admin/restaurants/new` | Admin only: the list with opening hours and pausing, the form for a new restaurant |
 | `/admin/restaurants/[id]`, `/admin/restaurants/[id]/edit` | Admin only: the menu with its sections, dishes and combo meals, the details of a restaurant |
 | `/orders/[id]` | One order: how far it has got, what is in it and what it costs; pay for it or cancel it while the state allows. The map and the timeline follow the order live |
+| `/photos` | The authors and licences of the photos |
 
 ## Your account
 
@@ -80,7 +83,7 @@ The pin in the header says where the courier is going. It starts at Lviv Polytec
 
 ## The map
 
-While an order is open, `/orders/[id]` draws the way from the restaurant to the address with MapLibre GL on OpenFreeMap tiles. The route comes from `GET /orders/:id/delivery`, and once the courier sets off, a green marker walks along it from `/api/orders/[id]/courier`.
+While an order is open, `/orders/[id]` draws the way from the restaurant to the address with MapLibre GL on OpenFreeMap tiles. The route comes from `GET /orders/:id/delivery`: it follows the streets when the API has a routing server and is a straight line when it does not. The map credits OSRM for a route by the streets, and once the courier sets off, a green marker walks along it from `/api/orders/[id]/courier`.
 
 MapLibre runs its own web worker. Bundled by Turbopack the worker file ends up where the library does not look for it, so `postinstall` copies `maplibre-gl-worker.mjs` into `public/maplibre/` (ignored by git) and the map points the library at it.
 
