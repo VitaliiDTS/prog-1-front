@@ -51,7 +51,7 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
     router.replace(`/orders/${state.orderId}`);
   }, [state, clear, router]);
 
-  if (!ready || (cart !== null && loading)) {
+  if (!ready || (cart !== null && loading && quote === null)) {
     return <p className="text-muted">Working out the price…</p>;
   }
 
@@ -79,6 +79,7 @@ export function CheckoutForm({ user, address }: CheckoutFormProps) {
   const points = quote?.loyalty.points ?? 0;
   const pointsUsed = chosen?.pointsUsed ?? 0;
   const blocked =
+    loading ||
     quote === null ||
     !quote.isOpen ||
     quote.belowMinimum ||

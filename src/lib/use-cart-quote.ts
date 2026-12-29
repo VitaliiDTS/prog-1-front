@@ -17,10 +17,7 @@ interface Answer {
   message?: string;
 }
 
-export function useCartQuote(
-  cart: Cart | null,
-  usePoints = 0,
-): CartQuoteState {
+export function useCartQuote(cart: Cart | null, usePoints = 0): CartQuoteState {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const key = JSON.stringify({ cart, usePoints });
 
@@ -42,8 +39,12 @@ export function useCartQuote(
   if (cart === null) {
     return { quote: null, loading: false };
   }
-  if (answer === null || answer.key !== key) {
+  if (answer === null) {
     return { quote: null, loading: true };
   }
-  return { quote: answer.quote, message: answer.message, loading: false };
+  return {
+    quote: answer.quote,
+    message: answer.message,
+    loading: answer.key !== key,
+  };
 }
