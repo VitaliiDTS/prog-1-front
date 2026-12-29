@@ -89,7 +89,7 @@ export function CartView() {
 
       <section
         aria-labelledby="summary-heading"
-        className="flex flex-col gap-4 rounded-[24px] bg-white px-5 py-5 shadow-flat sm:px-6"
+        className="flex flex-col gap-4 rounded-[24px] bg-white px-5 py-5 shadow-flat sm:px-6 lg:sticky lg:top-24"
       >
         <h2
           id="summary-heading"
