@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ApiStatus } from "@/components/api-status";
 
 export function SiteFooter() {
   return (
@@ -13,7 +12,6 @@ export function SiteFooter() {
         <Link href="/photos" className="hover:text-accent-strong">
           Photo credits
         </Link>
-        <ApiStatus />
       </div>
     </footer>
   );
