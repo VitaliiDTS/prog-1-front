@@ -4,7 +4,7 @@
   "description": "Food delivery service frontend (Next.js)",
   "private": true,
   "engines": {
-    "node": ">=22.12"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev",
