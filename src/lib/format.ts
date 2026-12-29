@@ -37,7 +37,10 @@ export function formatWeight(grams: number): string {
   return `${grams} g`;
 }
 
+const SERVICE_TIME_ZONE = "Europe/Kyiv";
+
 const clockTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: SERVICE_TIME_ZONE,
   hour: "2-digit",
   minute: "2-digit",
 });
@@ -47,6 +50,7 @@ export function formatTime(iso: string): string {
 }
 
 const dayAndTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: SERVICE_TIME_ZONE,
   day: "numeric",
   month: "short",
   hour: "2-digit",
