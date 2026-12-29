@@ -203,6 +203,9 @@ function arrivalTitle(order: Order): string {
   if (isClosed(order.status)) {
     return pickup ? "Picked up. Enjoy it!" : "Delivered. Enjoy it!";
   }
+  if (pickup && order.status === "READY") {
+    return "Ready to collect";
+  }
   return pickup
     ? `Ready in about ${order.etaMinutes} minutes`
     : `Arriving in about ${order.etaMinutes} minutes`;
